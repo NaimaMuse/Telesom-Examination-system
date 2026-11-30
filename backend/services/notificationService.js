@@ -2,6 +2,8 @@ const Student = require('../models/Student');
 const Teacher = require('../models/Teacher');
 const CourseTeacher = require('../models/CourseTeacher');
 const Enrollment = require('../models/Enrollment');
+const MakeupClass = require('../models/MakeupClass');
+const { enrollmentBatch } = require('./batchService');
 const Exam = require('../models/Exam');
 const Quiz = require('../models/Quiz');
 const ExamResult = require('../models/ExamResult');
@@ -29,6 +31,30 @@ async function getResultNotices(studentId) {
   return notices.flat().sort((a,b)=>b.scheduledAt.localeCompare(a.scheduledAt)).slice(0,60);
 }
 
+async function getMakeupNotices(enrollments, now) {
+  const scopes = enrollments.filter(e => e.course && enrollmentBatch(e)).map(e => ({
+    course: e.course._id || e.course,
+    academicYear: e.academicYear,
+    batch: enrollmentBatch(e),
+  }));
+  if (!scopes.length) return [];
+
+  const classes = await MakeupClass.find({ $or: scopes, status: 'scheduled', end: { $gte: now } })
+    .select('course start')
+    .populate('course', 'title name')
+    .sort({ createdAt: -1, _id: -1 })
+    .limit(30)
+    .lean();
+
+  return classes.map(row => ({
+    id: `makeup:${row._id}`,
+    type: 'makeup',
+    title: `Makeup class scheduled: ${row.course?.title || row.course?.name || 'Course'}`,
+    href: '/student/makeup',
+    scheduledAt: row.start.toISOString(),
+  }));
+}
+
 async function getNotifications(user, now = new Date()) {
   // Include today's assessments using the academy's Nairobi calendar day.
   const today = new Date(now.getTime() + 3 * 3600000);
@@ -37,13 +63,16 @@ async function getNotifications(user, now = new Date()) {
   const upcomingEnd = new Date(upcomingStart.getTime() + 7 * 86400000);
   let scopes = [];
   let results = [];
+  let makeups = [];
   let teacherId;
   if (user.role === 'student') {
     const student = await Student.findOne({ user: user._id }).lean();
     if (!student) throw Object.assign(new Error('Student profile not found'), { statusCode: 404 });
     results = await getResultNotices(student._id);
-    const enrollments = await Enrollment.find({ student: student._id, status: 'enrolled' }).lean();
-    scopes = enrollments.map(e => ({ course: e.course, academicYear: e.academicYear, ...(e.semester ? { semester: e.semester } : {}) }));
+    const enrollments = await Enrollment.find({ student: student._id, status: 'enrolled' })
+      .populate('course', 'batch academicYear').lean();
+    makeups = await getMakeupNotices(enrollments, now);
+    scopes = enrollments.filter(e => e.course).map(e => ({ course: e.course._id || e.course, academicYear: e.academicYear, ...(e.semester ? { semester: e.semester } : {}) }));
   } else if (user.role === 'teacher') {
     const teacher = await Teacher.findOne({ user: user._id }).lean();
     if (!teacher) throw Object.assign(new Error('Teacher profile not found'), { statusCode: 404 });
@@ -74,6 +103,6 @@ async function getNotifications(user, now = new Date()) {
   };
   const upcoming = [...exams.map(row => toNotice(row, 'exam')), ...quizzes.map(row => toNotice(row, 'quiz'))]
     .sort((a, b) => a.scheduledAt.localeCompare(b.scheduledAt)).slice(0, 60);
-  return [...milestones, ...results, ...upcoming];
+  return [...milestones, ...makeups, ...results, ...upcoming];
 }
 module.exports = { getNotifications };

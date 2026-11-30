@@ -114,13 +114,13 @@ function CrudModal({ title, fields, initial, courses, coursesLoading, onSave, on
 
 function TeacherDetailsModal({ teacher, courseAssignment, loading, error, onClose }) {
   const course = courseAssignment?.course;
+  const courseName = course?.title || course?.name;
   const details = [
     ['Full name', teacher.name],
     ['Teacher ID', teacher.teacherId],
     ['Account status', teacher.user?.isActive === false ? 'Inactive' : (teacher.status || 'Active')],
     ['Work email', teacher.email],
     ['Phone', teacher.phone],
-    ['Course', teacher.department],
     ['Specialization', teacher.specialization || teacher.subjects],
     ['Qualification', teacher.qualification],
     ['Registered on', teacher.createdAt ? new Date(teacher.createdAt).toLocaleDateString() : null],
@@ -142,7 +142,7 @@ function TeacherDetailsModal({ teacher, courseAssignment, loading, error, onClos
           ) : <>
           <section className="teacher-details-course">
             <span className="teacher-details-course-icon" aria-hidden="true">▤</span>
-            <div><small>ASSIGNED COURSE</small><strong>{course?.title || course?.name || 'No course assigned'}</strong><p>{course?.description || 'No course description available.'}</p></div>
+            <div><small>ASSIGNED COURSE</small><strong>{courseName || 'No course assigned'}</strong><p>{course?.description || 'No course description available.'}</p></div>
           </section>
           <dl className="teacher-details-grid">
             {details.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value || 'Not provided'}</dd></div>)}
