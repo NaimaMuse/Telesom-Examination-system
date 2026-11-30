@@ -157,22 +157,26 @@
 .student-profile-card {
   margin: 0;
   overflow: hidden;
-  border: 1px solid #d2e5d8;
-  border-radius: 13px;
-  box-shadow: 0 5px 18px #104a2910;
+  border: 1px solid #cfe3d5;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 8px 24px #104a2912;
 }
 
 .student-profile-card > .card-header {
-  min-height: 50px;
-  padding: 12px 16px;
-  border-bottom: 1px solid #d6e7dc;
-  background: linear-gradient(110deg, #f4faf6, #fffdf7);
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 11px 16px;
+  border-bottom: 1px solid #e0ece3;
+  background: linear-gradient(105deg, #f0f8f3, #fbfcf8 72%, #fffaf0);
 }
 
 .student-profile-card .card-title {
   color: #104c32;
   font-size: 0.98rem;
   font-weight: 750;
+  letter-spacing: -0.015em;
 }
 
 .student-profile-card > .card-body {
@@ -182,36 +186,41 @@
 .student-profile-details {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  gap: 9px 11px;
   margin: 0;
 }
 
 .student-profile-details > div {
+  position: relative;
   min-width: 0;
-  min-height: 62px;
-  padding: 10px 12px;
-  border: 1px solid #edf3ee;
-  border-radius: 10px;
-  background: #f4f8f5;
-  transition: border-color 160ms ease, background 160ms ease;
+  min-height: 60px;
+  padding: 9px 12px 10px 14px;
+  border: 1px solid #e7efe9;
+  border-radius: 9px;
+  background: linear-gradient(115deg, #f5f8f6, #f2f7f3);
+  transition: border-color 160ms ease, background 160ms ease, transform 160ms ease, box-shadow 160ms ease;
 }
 
 .student-profile-details > div:hover {
-  border-color: #cfe4d5;
-  background: #f0f8f2;
+  border-color: #c5ddcc;
+  background: #f1f8f3;
+  box-shadow: 0 3px 10px #104a290b;
+  transform: translateY(-1px);
 }
 
 .student-profile-details dt {
-  color: #496556;
-  font-size: 0.76rem;
+  color: #54705f;
+  font-size: 0.73rem;
   font-weight: 700;
+  letter-spacing: 0.01em;
 }
 
 .student-profile-details dd {
-  margin: 5px 0 0;
-  color: #153c2c;
+  margin: 4px 0 0;
+  color: #123b2a;
   font-size: 0.9rem;
   line-height: 1.4;
+  font-weight: 500;
   overflow-wrap: anywhere;
 }
 
@@ -330,5 +339,6 @@
   .student-profile-actions .btn,
   .student-profile-details > div {
     transition: none;
+    transform: none;
   }
 }
