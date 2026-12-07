@@ -12,6 +12,29 @@
 .academy-header-search input { width:100%; min-width:0; padding:0; border:0; background:transparent; outline:0; font:inherit; font-size:12px; color:#173d29; }
 .academy-header-search input::placeholder { color:#718078; }
 .academy-header-search:focus-within { box-shadow:0 0 0 2px #D7982F22; }
+.academy-internship-portal {
+  display:flex;
+  align-items:center;
+  gap:11px;
+  min-width:190px;
+  height:42px;
+  padding:0 14px;
+  box-sizing:border-box;
+  border:2px solid #0a5a3a;
+  border-radius:12px;
+  background:#f3c000;
+  color:#073d27;
+  text-decoration:none;
+  font-size:13px;
+  font-weight:800;
+  box-shadow:0 5px 14px #173d2417;
+}
+.academy-internship-portal svg { color:#073d27; }
+.academy-internship-portal:hover { background:#ffd21a; }
+@media(max-width:700px) {
+  .academy-internship-portal { min-width:0; height:36px; padding:0 8px; border-radius:10px; font-size:11px; gap:6px; }
+  .academy-internship-portal span { white-space:nowrap; }
+}
 .academy-account-menu { position:relative; flex-shrink:0; }
 .academy-account-menu summary { display:flex; align-items:center; gap:10px; cursor:pointer; list-style:none; color:#153d27; font-size:12px; }
 .academy-account-menu summary::-webkit-details-marker { display:none; }

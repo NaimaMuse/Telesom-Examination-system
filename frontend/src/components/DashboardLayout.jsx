@@ -1,7 +1,7 @@
 import TeacherAttendance from '../pages/admin/TeacherAttendance';
 import Judges from '../pages/admin/Judges';
 import TeacherStudents from '../pages/teacher/TeacherStudents';
-import InternDashboard, {InternAccount} from '../pages/intern/InternDashboard';
+import InternDashboard, {InternAccount, useAssignedInternship} from '../pages/intern/InternDashboard';
 import Evaluations, { NewEvaluation } from './Evaluations';
 import {EvaluationCenter,ProjectDefenseEditor,ProjectDefenseList} from './ProjectDefenses';
 import DefenseWorkflow from './DefenseWorkflow';
@@ -145,7 +145,6 @@ const NAV = {
   ],
   intern: [
     {section:'Internship',items:[
-      {to:'/intern',label:'My Internship',icon:'briefcase',end:true},
       {to:'/intern/profile',label:'My Account',icon:'profile'},
     ]},
   ],
@@ -233,6 +232,7 @@ const ROLE_ROUTES = {
   student: (
     <Routes>
       <Route index              element={<StudentDashboard />} />
+      <Route path="internship" element={<StudentInternshipPage/>}/>
       <Route path="evaluations" element={<Evaluations />} />
       <Route path="evaluations/:id" element={<Evaluations />} />
       <Route path="courses"     element={<StudentCourses />} />
@@ -263,6 +263,7 @@ const ROLE_ROUTES = {
 };
 
 const PAGE_META = {
+  '/student/internship': {title:'My Internship',hint:'Your internship attendance and makeup days.'},
   '/intern': {title:'My Internship',hint:'Attendance, progress and scheduled makeup days.'},
   '/intern/profile': {title:'My Account',hint:'Your internship account.'},
   '/admin/judges': {title:'Judges',hint:'Create judge accounts and assign project defense evaluations.'},
@@ -355,8 +356,16 @@ function greeting() {
   return 'Good evening';
 }
 
+function StudentInternshipPage() {
+  const {access,checked,error} = useAssignedInternship();
+  if (error) return <p role="alert">{error}</p>;
+  if (!checked) return <p role="status">Checking internship access…</p>;
+  return access ? <InternDashboard/> : <Navigate to="/student" replace/>;
+}
+
 export default function DashboardLayout({ role }) {
   const { user, logout } = useAuth();
+  const internship = useAssignedInternship(role === 'student');
   const navigate = useNavigate();
   const location = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -382,7 +391,12 @@ export default function DashboardLayout({ role }) {
   const search = pageSearch.path === location.pathname ? pageSearch.query : '';
   const setSearch = query => setPageSearch({ path: location.pathname, query });
 
-  const navSections = NAV[role] || [];
+  const navSections = (NAV[role] || []).map(section => {
+    if (role !== 'student' || section.section !== 'Academics' || !internship.access) return section;
+    return {...section,items:[...section.items,{
+      to:'/student/internship',label:'My Internship',icon:'briefcase',internship:true,
+    }]};
+  });
   const userRole = role.toUpperCase();
   const pageMeta = getPageMeta(location.pathname);
   const studentPageMeta = role === 'student' ? getStudentPageMeta(location.pathname, location.search) : null;
@@ -462,7 +476,7 @@ export default function DashboardLayout({ role }) {
                     to={item.to}
                     end={item.end}
                     className={({ isActive }) =>
-                      `sidebar-link ${isActive || (item.to === '/'+role+'/evaluations/new' && /^\/(admin|teacher)\/project-defenses(?:\/|$)/.test(location.pathname)) ? 'active' : ''}`
+                      `sidebar-link ${item.internship ? 'sidebar-internship-link' : ''} ${isActive || (item.to === '/'+role+'/evaluations/new' && /^\/(admin|teacher)\/project-defenses(?:\/|$)/.test(location.pathname)) ? 'active' : ''}`
                     }
                     onClick={() => setSidebarOpen(false)}
                   >
@@ -483,7 +497,7 @@ export default function DashboardLayout({ role }) {
       <div className={['student','intern'].includes(role) ? 'dash-main student-dashboard-main' : 'dash-main'}>
         <DashboardContentFrame active={role === 'teacher'}>
         {/* Top Bar */}
-        <AcademyHeader role={role} user={user} avatar={role==='teacher' ? teacherAvatar : user?.profilePicture || ''} onToggleMenu={()=>setSidebarOpen(previous=>!previous)} onLogout={handleLogout} search={search} onSearch={setSearch} pageTitle={pageMeta.title} onNotificationNavigate={()=>setDataVersion(value=>value+1)} />
+        <AcademyHeader role={role} user={user} avatar={role==='teacher' ? teacherAvatar : user?.profilePicture || ''} onToggleMenu={()=>setSidebarOpen(previous=>!previous)} onLogout={handleLogout} search={search} onSearch={setSearch} pageTitle={pageMeta.title} onNotificationNavigate={()=>setDataVersion(value=>value+1)} internshipAccess={role==='student' && internship.access} />
 
         {studentPageMeta && <StudentPageHeader {...studentPageMeta}/>}
 

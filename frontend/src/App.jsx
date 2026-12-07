@@ -1,4 +1,5 @@
 import { Component } from 'react';
+import {useAuth} from './context/AuthContext';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import ProtectedRoute from './components/ProtectedRoute';
@@ -6,6 +7,13 @@ import LoginPage from './pages/Login';
 import RoleRedirect from './pages/RoleRedirect';
 import DashboardLayout from './components/DashboardLayout';
 import {HomePage} from './pages/PublicPages';
+
+function InternPortalEntry() {
+  const {user} = useAuth();
+  return user?.role === 'student'
+    ? <Navigate to="/student/internship" replace/>
+    : <DashboardLayout role="intern"/>;
+}
 
 class AppErrorBoundary extends Component {
   state = { failed:false };
@@ -97,7 +105,7 @@ export default function App() {
 
           {/* Judge area */}
           <Route path="/intern/*" element={
-            <ProtectedRoute roles={['intern','student']}><DashboardLayout role="intern"/></ProtectedRoute>
+            <ProtectedRoute roles={['intern','student']}><InternPortalEntry/></ProtectedRoute>
           }/>
           <Route
             path="/judge/*"

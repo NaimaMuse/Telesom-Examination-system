@@ -8,9 +8,17 @@ const {asyncHandler} = require('../controllers/resourceController');
 const {summarize} = require('../services/internAttendanceService');
 const router = express.Router();
 router.use(protect, authorizeRoles('intern','student'));
+async function internshipFilter(user) {
+  const student = user.role === 'student' ? await Student.findOne({user:user._id}).select('_id').lean() : null;
+  return student ? {$or:[{user:user._id},{student:student._id}]} : {user:user._id};
+}
+router.get('/access', asyncHandler(async (req,res) => {
+  const assigned = await Internship.exists(await internshipFilter(req.user));
+  res.set('Cache-Control','no-store');
+  res.json({access:Boolean(assigned)});
+}));
 router.get('/', asyncHandler(async (req,res) => {
-  const student = req.user.role === 'student' ? await Student.findOne({user:req.user._id}).select('_id').lean() : null;
-  const filter = student ? {$or:[{user:req.user._id},{student:student._id}]} : {user:req.user._id};
+  const filter = await internshipFilter(req.user);
   const internships = await Internship.find(filter).sort({startDate:-1}).lean();
   const attendance = await Attendance.find({internship:{$in:internships.map(row => row._id)}}).sort({date:-1}).lean();
   res.set('Cache-Control','no-store');

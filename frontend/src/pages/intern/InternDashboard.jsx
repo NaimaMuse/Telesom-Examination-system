@@ -6,6 +6,20 @@ import ChangePasswordForm from '../../components/ChangePasswordForm';
 import {useAuth} from '../../context/AuthContext';
 import './InternWorkspace.css';
 
+export function useAssignedInternship(enabled = true) {
+  const {user} = useAuth();
+  const [result,setResult] = useState({account:null,access:false,checked:false,error:''});
+  useAutoRefresh(async ({signal,isCurrent}) => {
+    try {
+      const {data} = await api.get('/intern/access',{signal});
+      if (isCurrent()) setResult({account:user?._id,access:data.access === true,checked:true,error:''});
+    } catch {
+      if (isCurrent()) setResult({account:user?._id,access:false,checked:true,error:'Could not check internship access.'});
+    }
+  }, {enabled:enabled && Boolean(user),deps:[user?._id]});
+  return result.account === user?._id ? result : {access:false,checked:false,error:''};
+}
+
 export const todayKey = () => new Intl.DateTimeFormat('sv-SE',{timeZone:'Africa/Nairobi'}).format(new Date());
 export const formatInternDate = value => value ? new Date(value + 'T12:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'Africa/Nairobi'}) : '—';
 
@@ -74,9 +88,6 @@ export default function InternDashboard() {
     !current.attendance.some(item => String(item.makeupFor) === row._id));
 
   return <section className="intern-workspace">
-    <header className="intern-hero"><TeachingIcon name="briefcase" size={28}/><div>
-      <h1>My Internship</h1><p>Your attendance, progress and makeup days.</p>
-    </div></header>
     {error && <p className="intern-error" role="alert">{error}</p>}
     {!data && !error && <p role="status">Loading internship…</p>}
     {data && !current && <p className="intern-empty">No internship has been assigned to your account yet.</p>}
