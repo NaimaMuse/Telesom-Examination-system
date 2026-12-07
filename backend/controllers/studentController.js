@@ -55,6 +55,11 @@ const deleteStudent = asyncHandler(async (req, res) => {
     if (!student) throw Object.assign(new Error('Student not found'), {statusCode:404});
 
     const {Form, Response, Notice} = require('../models/Evaluation');
+    const internships = await require('../models/Internship').find({
+      $or:[{student:student._id},{user:student.user}],
+    }, '_id', options).lean();
+    await require('../models/InternAttendance').deleteMany({internship:{$in:internships.map(row => row._id)}}, options);
+    await require('../models/Internship').deleteMany({user:student.user}, options);
     const responses = await Response.find({student:student._id}, 'form submittedAt', options).lean();
     for (const response of responses) {
       if (response.submittedAt) {

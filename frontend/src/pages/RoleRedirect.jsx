@@ -20,6 +20,7 @@ export default function RoleRedirect() {
     else if (role === 'teacher') navigate('/teacher', { replace: true });
     else if (role === 'student') navigate('/student', { replace: true });
     else if (role === 'judge') navigate('/judge', { replace: true });
+    else if (role === 'intern') navigate('/intern', { replace: true });
     else navigate('/login', { replace: true });
   }, [user, navigate]);
 

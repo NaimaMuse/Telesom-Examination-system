@@ -1,0 +1,119 @@
+import {useState} from 'react';
+import api from '../../services/api';
+import useAutoRefresh from '../../hooks/useAutoRefresh';
+import TeachingIcon from '../../components/TeachingIcon';
+import ChangePasswordForm from '../../components/ChangePasswordForm';
+import {useAuth} from '../../context/AuthContext';
+import './InternWorkspace.css';
+
+export const todayKey = () => new Intl.DateTimeFormat('sv-SE',{timeZone:'Africa/Nairobi'}).format(new Date());
+export const formatInternDate = value => value ? new Date(value + 'T12:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'Africa/Nairobi'}) : '—';
+
+export function InternAttendanceHistory({rows}) {
+  return <div className="intern-table"><table><thead><tr>
+    <th>Date</th><th>Attendance</th><th>Type</th><th>Makeup day</th><th>Notes</th>
+  </tr></thead><tbody>{rows.map(row => <tr key={row._id}>
+    <td>{formatInternDate(row.date)}</td>
+    <td><span className={'intern-status status-' + row.status}>{row.status}</span></td>
+    <td>{row.makeupFor ? 'Makeup' : 'Regular'}</td>
+    <td>{row.rescheduledDate ? <>{formatInternDate(row.rescheduledDate)}{rows.some(item => String(item.makeupFor) === row._id && ['present','late'].includes(item.status)) ? ' · Completed' : ''}</> : ['absent','excused'].includes(row.status) ? 'To be scheduled' : '—'}</td>
+    <td>{row.note || '—'}</td>
+  </tr>)}</tbody></table>{!rows.length && <p className="intern-empty">No attendance recorded yet.</p>}</div>;
+}
+
+export function InternSummary({summary}) {
+  return <dl className="intern-stats">{[
+    ['Required days',summary.required],['Completed days',summary.completed],
+    ['Days remaining',summary.remaining],['Attendance',summary.percentage == null ? '—' : summary.percentage + '%'],
+  ].map(([label,value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>;
+}
+
+function InternAttendanceCalendar({rows}) {
+  const [month,setMonth] = useState(() => todayKey().slice(0,7));
+  const first = new Date(month + '-01T12:00:00Z');
+  const length = new Date(Date.UTC(first.getUTCFullYear(),first.getUTCMonth()+1,0)).getUTCDate();
+  const byDate = new Map(rows.map(row => [row.date,row]));
+  const makeupDates = new Set(rows.filter(row => row.rescheduledDate).map(row => row.rescheduledDate));
+  const move = direction => {
+    const next = new Date(Date.UTC(first.getUTCFullYear(),first.getUTCMonth()+direction,1,12));
+    setMonth(next.toISOString().slice(0,7));
+  };
+  return <section className="intern-panel"><header className="intern-calendar-heading">
+    <h2>Attendance calendar</h2>
+    <div><button type="button" aria-label="Previous month" onClick={() => move(-1)}>‹</button>
+      <strong aria-live="polite">{first.toLocaleDateString('en-GB',{month:'long',year:'numeric',timeZone:'Africa/Nairobi'})}</strong>
+      <button type="button" aria-label="Next month" onClick={() => move(1)}>›</button></div>
+  </header><div className="intern-calendar">
+    {['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(day => <strong key={day}>{day}</strong>)}
+    {Array.from({length:first.getUTCDay()},(_,index) => <span key={'space-' + index}/>)}
+    {Array.from({length},(_,index) => {
+      const date = month + '-' + String(index+1).padStart(2,'0');
+      const row = byDate.get(date);
+      const label = row?.status || (makeupDates.has(date) ? 'Makeup' : '');
+      return <div className={row ? 'status-' + row.status : makeupDates.has(date) ? 'intern-day-makeup' : ''} key={date}
+        aria-current={date === todayKey() ? 'date' : undefined} aria-label={formatInternDate(date) + (label ? ' · ' + label : '')}>
+        <span>{index+1}</span><small>{label}</small>
+      </div>;
+    })}
+  </div><p className="intern-notice">Present and late days count toward completion. Absent and excused days need a makeup day.</p></section>;
+}
+
+export default function InternDashboard() {
+  const [data,setData] = useState(null);
+  const [error,setError] = useState('');
+  const [id,setId] = useState('');
+  useAutoRefresh(async ({signal,isCurrent}) => {
+    try {
+      const {data} = await api.get('/intern',{signal});
+      if (isCurrent()) {setData(data);setError('');}
+    } catch (err) {if (isCurrent()) setError(err.response?.data?.message || 'Internship information could not refresh.');}
+  });
+  const records = data?.internships || [];
+  const current = records.find(row => row._id === id) || records[0];
+  const makeup = (current?.attendance || []).filter(row => row.rescheduledDate &&
+    !current.attendance.some(item => String(item.makeupFor) === row._id));
+
+  return <section className="intern-workspace">
+    <header className="intern-hero"><TeachingIcon name="briefcase" size={28}/><div>
+      <h1>My Internship</h1><p>Your attendance, progress and makeup days.</p>
+    </div></header>
+    {error && <p className="intern-error" role="alert">{error}</p>}
+    {!data && !error && <p role="status">Loading internship…</p>}
+    {data && !current && <p className="intern-empty">No internship has been assigned to your account yet.</p>}
+    {current && <>
+      {records.length > 1 && <label className="intern-field">Internship
+        <select value={current._id} onChange={event => setId(event.target.value)}>
+          {records.map(row => <option key={row._id} value={row._id}>{row.placement || row.courseName || row.studentName} · {formatInternDate(row.startDate)}</option>)}
+        </select>
+      </label>}
+      <InternSummary summary={current.summary}/>
+      <div className="intern-two-columns">
+        <section className="intern-panel"><h2>Placement details</h2><dl className="intern-details">
+          <div><dt>Placement</dt><dd>{current.placement || current.courseName || 'Internship'}</dd></div>
+          <div><dt>Start date</dt><dd>{formatInternDate(current.startDate)}</dd></div>
+          <div><dt>End date</dt><dd>{formatInternDate(current.endDate)}</dd></div>
+          <div><dt>Missed days</dt><dd>{current.summary.absent} absent · {current.summary.excused} excused</dd></div>
+        </dl></section>
+        <section className="intern-panel"><h2>Makeup days</h2>
+          {makeup.length ? <ul className="intern-makeup-list">{makeup.map(row => <li key={row._id}>
+            <TeachingIcon name="calendar" size={18}/><div><strong>{formatInternDate(row.rescheduledDate)}</strong>
+              <small>Replaces {formatInternDate(row.date)}{row.rescheduledDate < todayKey() ? ' · Awaiting attendance' : ''}</small>
+            </div>
+          </li>)}</ul> : <p className="intern-empty">No makeup days scheduled.</p>}
+          {current.attendance.some(row => ['absent','excused'].includes(row.status) && !row.rescheduledDate) &&
+            <p className="intern-notice">A missed day is waiting for the admin to schedule a replacement.</p>}
+        </section>
+      </div>
+      <InternAttendanceCalendar rows={current.attendance}/>
+      <section className="intern-panel"><h2>Attendance history</h2><InternAttendanceHistory rows={current.attendance}/></section>
+    </>}
+  </section>;
+}
+
+export function InternAccount() {
+  const {user} = useAuth();
+  return <section className="intern-workspace"><header className="intern-hero"><h1>My Account</h1></header>
+    <section className="intern-panel"><h2>{user?.name}</h2><p>{user?.email}</p></section>
+    {user?.role === 'intern' && <ChangePasswordForm/>}
+  </section>;
+}

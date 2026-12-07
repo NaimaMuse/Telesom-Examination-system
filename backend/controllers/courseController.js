@@ -59,6 +59,8 @@ const deleteCourse = asyncHandler(async (req, res) => {
     const exams = await Exam.find({course:course._id}, '_id', options).lean();
     const quizzes = await Quiz.find({course:course._id}, '_id', options).lean();
     const forms = await Form.find({course:course._id}, '_id', options).lean();
+    const internships = await require('../models/Internship').find({course:course._id}, '_id', options).lean();
+    await require('../models/InternAttendance').deleteMany({internship:{$in:internships.map(row => row._id)}}, options);
     await require('../models/ExamResult').deleteMany({exam:{$in:exams.map(row => row._id)}}, options);
     await require('../models/QuizResult').deleteMany({quiz:{$in:quizzes.map(row => row._id)}}, options);
     const formFilter = {form:{$in:forms.map(row => row._id)}};

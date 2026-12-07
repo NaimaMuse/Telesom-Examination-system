@@ -17,9 +17,15 @@ const fail = (statusCode, message) => { throw Object.assign(new Error(message), 
 
 async function sessionUser(user, studentProfile) {
   const teacher = user.role === 'teacher' ? await Teacher.findOne({user:user._id}) : null;
+  const internshipAccess = user.role === 'intern' || (user.role === 'student' && Boolean(
+    await require('../models/Internship').exists(studentProfile
+      ? {$or:[{user:user._id},{student:studentProfile._id}]}
+      : {user:user._id})
+  ));
   return {
     _id:user._id, name:user.name, email:user.email, role:user.role,
     isActive:user.isActive, lastLogin:user.lastLogin,
+    internshipAccess,
     mustChangePassword:user.role === 'student' ? !user.studentPasswordSet : user.role !== 'teacher' && !!user.mustChangePassword,
     ...(user.role === 'admin' ? {profilePicture:user.profilePicture || ''} : {}),
     ...(studentProfile ? {studentId:studentProfile.studentId,studentProfileId:studentProfile._id,phone:studentProfile.phone,profilePicture:studentProfile.profilePicture || ''} : {}),
@@ -54,7 +60,7 @@ const login = asyncHandler(async (req, res) => {
   const studentLogin = role === 'student' || (portalLogin && user?.role === 'student');
   const eligible = user?.isActive && (studentLogin
     ? user.role === 'student' && user.studentPasswordSet === true
-    : ['admin', 'teacher', 'judge'].includes(user.role) && (!role || portalLogin || role === user.role));
+    : ['admin', 'teacher', 'judge', 'intern'].includes(user.role) && (!role || portalLogin || role === user.role));
   const isMatch = await verifyPassword(password, (eligible && user.password) || dummyHash);
   if (!eligible || !isMatch) fail(401, 'Invalid credentials');
   const student = studentLogin ? await activeStudent(user) : null;
@@ -91,9 +97,9 @@ const googleLogin = asyncHandler(async (req, res) => {
 
   const email = await verifiedEmail(credential, clientId, nonceHash(secret));
   if (!email) fail(401, 'Google sign-in could not be verified. Try again with your registered account.');
-  const user = await User.findOne({email,role:'student',isActive:true});
-  const student = user ? await activeStudent(user) : null;
-  if (!student) fail(401, 'Use the Google account registered by your administrator.');
+  const user = await User.findOne({email,role:{$in:['student','intern']},isActive:true});
+  const student = user?.role === 'student' ? await activeStudent(user) : null;
+  if (!user || (user.role === 'student' && !student)) fail(401, 'Use the Google account registered by your administrator.');
   res.clearCookie(nonceCookie(), nonceOptions());
   await completeLogin(req, res, user, student, {googleVerified:true});
 });

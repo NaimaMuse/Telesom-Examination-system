@@ -1,4 +1,4 @@
-const VALID_ROLES = ['admin', 'teacher', 'student', 'judge'];
+const VALID_ROLES = ['admin', 'teacher', 'student', 'judge', 'intern'];
 
 /**
  * Role-based authorization middleware factory

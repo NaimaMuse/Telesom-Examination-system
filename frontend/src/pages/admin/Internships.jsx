@@ -6,6 +6,7 @@ import useAutoRefresh from '../../hooks/useAutoRefresh';
 import WeeklySchedule, { WEEK_DAYS } from '../../components/WeeklySchedule';
 import { contractDurationDays, contractDurationLabel, contractEndDate } from '../teacher/teachingSchedule.mjs';
 import './Internships.css';
+import InternAttendanceAdmin from './InternAttendanceAdmin';
 
 const emptyForm = { courseId: '', studentId: '', startDate: '', duration: '', durationUnit: 'days', attendanceSchedule: [], monthlyStipend: '' };
 const stipendFormat = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
@@ -32,6 +33,7 @@ function AttendanceSlots({ schedule }) {
 }
 
 export default function Internships() {
+  const [tab,setTab] = useState('placements');
   const [search]=usePageSearch();
   useEffect(()=>setPage(1),[search]);
   const [form, setForm] = useState(emptyForm);
@@ -192,7 +194,11 @@ export default function Internships() {
   }
 
   return <section className="academy-workspace internships-workspace" aria-label="Internships">
-    <div className="internship-columns">
+    <nav className="intern-admin-tabs" aria-label="Internship management">
+      <button type="button" aria-pressed={tab === 'placements'} onClick={() => setTab('placements')}>Student placements</button>
+      <button type="button" aria-pressed={tab === 'attendance'} onClick={() => setTab('attendance')}>Intern accounts & attendance</button>
+    </nav>
+    {tab === 'attendance' ? <InternAttendanceAdmin/> : <div className="internship-columns">
       <section className="academy-panel internship-panel" aria-labelledby="add-internship">
         <header className="internship-panel-header">
           <span className="internship-panel-icon"><TeachingIcon name="briefcase" size={19}/></span>
@@ -296,6 +302,6 @@ export default function Internships() {
           <button type="button" className="page-btn" disabled={loading || page === pages} onClick={() => setPage(value => value + 1)}>Next</button>
         </nav>}
       </section>
-    </div>
+    </div>}
   </section>;
 }

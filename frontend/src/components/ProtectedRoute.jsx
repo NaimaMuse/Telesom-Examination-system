@@ -30,6 +30,7 @@ export default function ProtectedRoute({ children, roles }) {
       teacher: '/teacher',
       student: '/student',
       judge:   '/judge',
+      intern:  '/intern',
     };
     return <Navigate to={roleHome[user.role] || '/login'} replace />;
   }

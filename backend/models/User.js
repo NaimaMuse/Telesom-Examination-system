@@ -36,7 +36,7 @@ const userSchema = new mongoose.Schema(
     role: {
       type: String,
       enum: {
-        values: ['admin', 'teacher', 'student', 'judge'],
+        values: ['admin', 'teacher', 'student', 'judge', 'intern'],
         message: '{VALUE} is not a valid role',
       },
       required: [true, 'User role is required'],

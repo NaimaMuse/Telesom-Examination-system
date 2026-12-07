@@ -45,6 +45,7 @@ const { list, create, remove } = createResourceController(Internship, {
 
 const router = express.Router();
 router.use(protect, authorizeRoles('admin'));
+router.use('/portal', require('./internAttendanceRoutes'));
 router.route('/').get(list).post(create);
 router.route('/:id').put(asyncHandler(async (req, res) => {
   if (!isObjectIdOrHexString(req.params.id)) fail('Invalid internship ID.');
@@ -53,7 +54,11 @@ router.route('/:id').put(asyncHandler(async (req, res) => {
   record.set(await internshipDetails(req, record));
   await record.save();
   res.json({success:true, data:record});
-})).delete(remove);
+})).delete(asyncHandler(async (req,res) => {
+  if (!isObjectIdOrHexString(req.params.id)) fail('Invalid internship ID.');
+  await require('../models/InternAttendance').deleteMany({internship:req.params.id});
+  return remove(req,res,error => { throw error; });
+}));
 router.get('/courses', asyncHandler(async (_req,res) => {
   const courses = await Course.find().select('title name courseCode').sort({title:1,_id:1}).lean();
   res.json({courses:courses.map(course => ({_id:course._id, name:courseName(course), code:course.courseCode}))});

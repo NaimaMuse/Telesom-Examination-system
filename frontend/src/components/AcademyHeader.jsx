@@ -5,7 +5,7 @@ import AnnouncementCenter from './AnnouncementCenter';
 import './AcademyHeader.css';
 
 export default function AcademyHeader({role,user,avatar,onToggleMenu,onLogout,search,onSearch,pageTitle,onNotificationNavigate}) {
-  const roleName = {admin:'Admin',teacher:'Teacher',student:'Student',judge:'Judge'}[role] || 'User';
+  const roleName = {admin:'Admin',teacher:'Teacher',student:'Student',judge:'Judge',intern:'Intern'}[role] || 'User';
   const accountName = role === 'admin' ? 'Telesom Academy' : user?.name || roleName;
   const searchHint = `Search ${pageTitle || 'this page'}…`;
   const initials = (role === 'admin' ? 'Telesom Academy' : user?.name || roleName).split(' ').filter(Boolean).slice(0,2).map(part=>part[0]).join('').toUpperCase();
@@ -13,8 +13,13 @@ export default function AcademyHeader({role,user,avatar,onToggleMenu,onLogout,se
   return <header className="dash-topbar academy-header">
     <div className="academy-header-brand"><button type="button" className="academy-menu-toggle" onClick={onToggleMenu} aria-label="Toggle sidebar"><TeachingIcon name="menu" size={22}/></button><label className="academy-header-search"><TeachingIcon name="search" size={19}/><input type="search" maxLength={200} aria-label={'Search '+pageTitle} placeholder={searchHint} value={search} onChange={event=>onSearch(event.target.value)}/></label></div>
     <div className="academy-header-actions">
-      {role!=='judge'&&<AnnouncementCenter key={`announcements:${user?._id || user?.id}`} role={role}/>}
-      {role!=='judge'&&<NotificationBell key={user?._id || user?.id} userId={user?._id || user?.id} onNavigate={onNotificationNavigate}/>}
+      {user?.role === 'student' && (user.internshipAccess || role === 'intern') &&
+        <NavLink className="btn btn-secondary btn-sm" to={role === 'intern' ? '/student' : '/intern'}>
+          <TeachingIcon name={role === 'intern' ? 'book' : 'briefcase'} size={16}/>
+          {role === 'intern' ? 'Student portal' : 'Internship portal'}
+        </NavLink>}
+      {!['judge','intern'].includes(role)&&<AnnouncementCenter key={`announcements:${user?._id || user?.id}`} role={role}/>}
+      {!['judge','intern'].includes(role)&&<NotificationBell key={user?._id || user?.id} userId={user?._id || user?.id} onNavigate={onNotificationNavigate}/>}
       <details className="academy-account-menu"><summary><span className="academy-account-avatar">{avatar ? <img src={avatar} alt=""/> : initials}</span><span className="academy-account-identity"><strong className="academy-account-name">{accountName}</strong><small>{roleName}</small></span><span className="academy-account-chevron" aria-hidden="true">⌄</span></summary><div className="academy-account-options"><span className="academy-account-role">{roleName} account</span><NavLink to={role==='admin'?'/admin/profile':role==='judge'?'/judge/project-defenses':'/'+role+'/profile'} onClick={closeMenu}><TeachingIcon name="profile" size={16}/>{role==='admin'?'My Account':role==='judge'?'Assigned Evaluations':'My Profile'}</NavLink><button type="button" onClick={onLogout}><TeachingIcon name="arrow" size={16}/>Sign Out</button></div></details>
     </div>
   </header>;

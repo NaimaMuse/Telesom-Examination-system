@@ -1,6 +1,7 @@
 import TeacherAttendance from '../pages/admin/TeacherAttendance';
 import Judges from '../pages/admin/Judges';
 import TeacherStudents from '../pages/teacher/TeacherStudents';
+import InternDashboard, {InternAccount} from '../pages/intern/InternDashboard';
 import Evaluations, { NewEvaluation } from './Evaluations';
 import {EvaluationCenter,ProjectDefenseEditor,ProjectDefenseList} from './ProjectDefenses';
 import DefenseWorkflow from './DefenseWorkflow';
@@ -142,6 +143,12 @@ const NAV = {
       ],
     },
   ],
+  intern: [
+    {section:'Internship',items:[
+      {to:'/intern',label:'My Internship',icon:'briefcase',end:true},
+      {to:'/intern/profile',label:'My Account',icon:'profile'},
+    ]},
+  ],
   judge: [
     {
       section: 'Project Defense',
@@ -158,6 +165,13 @@ function LegacyTeachingRedirect({tab='outline'}) {
 }
 
 const ROLE_ROUTES = {
+  intern: (
+    <Routes>
+      <Route index element={<InternDashboard/>}/>
+      <Route path="profile" element={<InternAccount/>}/>
+      <Route path="*" element={<Navigate to="/intern" replace/>}/>
+    </Routes>
+  ),
   admin: (
     <Routes>
       <Route index            element={<AdminDashboard />} />
@@ -249,6 +263,8 @@ const ROLE_ROUTES = {
 };
 
 const PAGE_META = {
+  '/intern': {title:'My Internship',hint:'Attendance, progress and scheduled makeup days.'},
+  '/intern/profile': {title:'My Account',hint:'Your internship account.'},
   '/admin/judges': {title:'Judges',hint:'Create judge accounts and assign project defense evaluations.'},
   '/admin/evaluation-center': {title:'Evaluation Center',hint:'Coordinate project defense reviews between teachers and Admin.'},
   '/admin/evaluations': {title:'Course Feedback Forms',hint:'Manage course evaluations and review student feedback.'},
@@ -464,7 +480,7 @@ export default function DashboardLayout({ role }) {
       </aside>
 
       {/* ── Main ── */}
-      <div className={role === 'student' ? 'dash-main student-dashboard-main' : 'dash-main'}>
+      <div className={['student','intern'].includes(role) ? 'dash-main student-dashboard-main' : 'dash-main'}>
         <DashboardContentFrame active={role === 'teacher'}>
         {/* Top Bar */}
         <AcademyHeader role={role} user={user} avatar={role==='teacher' ? teacherAvatar : user?.profilePicture || ''} onToggleMenu={()=>setSidebarOpen(previous=>!previous)} onLogout={handleLogout} search={search} onSearch={setSearch} pageTitle={pageMeta.title} onNotificationNavigate={()=>setDataVersion(value=>value+1)} />

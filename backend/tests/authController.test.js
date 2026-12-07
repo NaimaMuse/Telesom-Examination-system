@@ -5,6 +5,7 @@ const User = require('../models/User');
 const Teacher = require('../models/Teacher');
 const Student = require('../models/Student');
 const Session = require('../models/Session');
+const Internship = require('../models/Internship');
 
 process.env.JWT_SECRET = 'test_secret_for_login_tests_12345';
 process.env.JWT_ALGORITHM = 'HS256';
@@ -67,6 +68,8 @@ const runTests = async () => {
   const origUserFindOne = User.findOne;
   const origUserFindByIdAndUpdate = User.findByIdAndUpdate;
   const origTeacherFindOne = Teacher.findOne;
+  const origInternshipExists = Internship.exists;
+  Internship.exists = async () => null;
   Teacher.findOne = async () => null;
 
   console.log('--- Running Login Controller Tests ---');
@@ -222,6 +225,16 @@ const runTests = async () => {
   }
 
   // Restore original methods
+  {
+    const intern = {_id:new mongoose.Types.ObjectId(),name:'Intern User',email:'intern@test.example',role:'intern',isActive:true,password:hashedPassword};
+    User.findOne = () => ({select:async()=>intern});
+    const request = createMock({email:intern.email,password:plainPassword,role:'portal'});
+    await login(request.req,request.res,request.next);
+    assert(request.getResult().responseBody?.user?.role === 'intern' &&
+      request.getResult().responseBody?.user?.internshipAccess === true,
+    'Unified portal sends intern accounts to their own portal');
+  }
+  Internship.exists = origInternshipExists;
   User.findOne = origUserFindOne;
   User.findByIdAndUpdate = origUserFindByIdAndUpdate;
   Teacher.findOne = origTeacherFindOne;

@@ -96,6 +96,9 @@ export default function App() {
           />
 
           {/* Judge area */}
+          <Route path="/intern/*" element={
+            <ProtectedRoute roles={['intern','student']}><DashboardLayout role="intern"/></ProtectedRoute>
+          }/>
           <Route
             path="/judge/*"
             element={

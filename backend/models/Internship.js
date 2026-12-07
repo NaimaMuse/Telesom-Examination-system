@@ -3,6 +3,9 @@ const { validDate } = require('../services/teacherContractService');
 const weeklySchedule = require('./weeklySchedule');
 
 const schema = new mongoose.Schema({
+  user: {type:mongoose.Schema.Types.ObjectId, ref:'User', index:true},
+  placement: {type:String, trim:true, maxlength:200},
+  requiredDays: {type:Number, min:1, max:36500, validate:Number.isInteger},
   student: { type: mongoose.Schema.Types.ObjectId, ref: 'Student' },
   course: { type: mongoose.Schema.Types.ObjectId, ref: 'Course' },
   courseName: { type: String, trim: true },

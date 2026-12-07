@@ -52,6 +52,7 @@ app.use('/api/announcements', require('./routes/announcementRoutes'));
 app.use('/api/users', userRoutes);
 app.use('/api/students', studentRoutes);
 app.use('/api/internships', require('./routes/internshipRoutes'));
+app.use('/api/intern', require('./routes/internPortalRoutes'));
 app.use('/api/student', require('./routes/studentPortalRoutes'));
 app.use('/api/teachers', teacherRoutes);
 app.use('/api/teacher', teacherDashboardRoutes);
@@ -88,6 +89,7 @@ const initializeDatabase = async () => {
   await require('./models/Session').init();
   await require('./models/Certificate').init();
   await require('./models/Enrollment').init();
+  await require('./models/InternAttendance').init();
 };
 
 const startServer = async () => {
