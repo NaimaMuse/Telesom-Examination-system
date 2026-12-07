@@ -6,7 +6,7 @@ import './PublicPages.css';
 
 const features=[
   {icon:'graduate',title:'Student Management',description:'Student records and progress.'},
-  {icon:'teacher',title:'Teacher Management',description:'Teaching and course coordination.'},
+  {icon:'teacher',title:'Instructor Management',description:'Teaching and course coordination.'},
   {icon:'chart',title:'Track Performance',description:'Assessments and learning outcomes.'},
   {icon:'clipboard',title:'Assessments & Exams',description:'Quizzes, exams and evaluations.'},
 ];
@@ -73,7 +73,7 @@ export function HomePage(){
     <FeatureStrip/>
     <section id="about" className="public-about-content" aria-labelledby="public-about-title">
       <div className="public-about-mark"><img src="/telesom-academy-logo.png" alt="Telesom Academy" width="100" height="100"/></div>
-      <div><p className="public-eyebrow">ABOUT US</p><h2 id="public-about-title">A shared home for academic life</h2><p>Telesom Academy brings student records, teaching, assessments and reporting together. Students follow their progress, teachers manage learning, and administrators coordinate academic activities.</p></div>
+      <div><p className="public-eyebrow">ABOUT US</p><h2 id="public-about-title">A shared home for academic life</h2><p>Telesom Academy brings student records, teaching, assessments and reporting together. Students follow their progress, instructor manage learning, and administrators coordinate academic activities.</p></div>
     </section>
     <section id="contact" className="public-contact-section" aria-labelledby="public-contact-title">
       <div><p className="public-eyebrow">CONTACT US</p><h2 id="public-contact-title">How can we help?</h2><p>Contact the Telesom Academy office for course and enrollment information, or your academy administrator for account support.</p></div>

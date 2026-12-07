@@ -56,7 +56,7 @@ export default function AdminLoginPage() {
             </div>
             <span className="admin-badge">ADMIN PORTAL</span>
             <h1>Welcome back, admin</h1>
-            <p>Sign in to manage students, teachers, exams, and academy operations.</p>
+            <p>Sign in to manage students, instructor, exams, and academy operations.</p>
           </div>
 
           <form className="admin-auth-form" onSubmit={handleSubmit}>
@@ -123,7 +123,7 @@ export default function AdminLoginPage() {
           <div className="visual-badge">Secure admin access</div>
           <h2>Academic operations, centralized.</h2>
           <ul>
-            <li>Track student and teacher performance</li>
+            <li>Track student and instructor performance</li>
             <li>Review assessments and reports</li>
             <li>Manage courses, attendance, and enrollment</li>
           </ul>

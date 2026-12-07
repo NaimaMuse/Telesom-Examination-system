@@ -52,7 +52,7 @@ export default function LoginPage({ staff = false, recovery = false }) {
           {error && <div className="auth-alert error" role="alert">{error}</div>}
           {staff && recovery ? (
             <div className="staff-password-help">
-              <p>Teachers and judges should contact the academy administrator. Administrators should contact the system operator.</p>
+              <p>Instructor and judges should contact the academy administrator. Administrators should contact the system operator.</p>
               <Link className="portal-forgot-password student-forgot-password" to="/student/forgot-password">
                 Reset a student password
               </Link>

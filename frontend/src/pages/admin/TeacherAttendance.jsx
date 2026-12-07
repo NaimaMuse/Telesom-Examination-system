@@ -87,7 +87,7 @@ export default function TeacherAttendance() {
           <span className="teacher-attendance-icon"><TeachingIcon name="calendar" size={25}/></span>
           <div>
             <p className="teacher-attendance-kicker">Teaching operations</p>
-            <h1 id="teacher-attendance-title">Teacher Attendance</h1>
+            <h1 id="teacher-attendance-title">Instructor Attendance</h1>
             <p>Mark attendance on scheduled teaching days and arrange makeup classes for absences.</p>
           </div>
         </div>
@@ -126,13 +126,13 @@ export default function TeacherAttendance() {
         {!date || loading || !sortedRecords.length ? (
           <div className="teacher-attendance-empty" role="status">
             <TeachingIcon name="clipboard" size={26}/>
-            <p>{!date ? 'Choose an attendance date.' : loading ? 'Loading attendance…' : error ? 'Attendance could not be loaded.' : search.trim() ? 'No teaching contracts match your search.' : 'No teachers have a scheduled teaching day on this date.'}</p>
+            <p>{!date ? 'Choose an attendance date.' : loading ? 'Loading attendance…' : error ? 'Attendance could not be loaded.' : search.trim() ? 'No teaching contracts match your search.' : 'No instructor have a scheduled teaching day on this date.'}</p>
           </div>
         ) : (
           <div className="teacher-attendance-table" tabIndex={0} role="region" aria-label="Daily register table">
             <table aria-labelledby="teacher-register-title">
               <thead>
-                <tr><th scope="col">Teacher</th><th scope="col">Course / Cohort</th><th scope="col">Attendance</th><th scope="col">Actions</th></tr>
+                <tr><th scope="col">Instructor</th><th scope="col">Course / Cohort</th><th scope="col">Attendance</th><th scope="col">Actions</th></tr>
               </thead>
               <tbody>
                 {sortedRecords.map(record => {

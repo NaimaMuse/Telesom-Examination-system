@@ -363,7 +363,7 @@ export function EvaluationCenter({admin=false}){
         <span className="defense-center-eyebrow">TELESOM ACADEMY · ACADEMIC EVALUATIONS</span>
         <h2>Project Defense Evaluation</h2>
         <p>{admin
-          ? 'Review teacher assessments, contribute evaluator ratings and finalize project marks.'
+          ? 'Review instructor assessments, contribute evaluator ratings and finalize project marks.'
           : 'Evaluate student projects, save your progress and submit completed assessments to Admin.'}</p>
         <div className="defense-center-actions">
           <Link className="btn btn-primary" to={admin?route:'/teacher/evaluations/new'}>
@@ -377,8 +377,8 @@ export function EvaluationCenter({admin=false}){
     </header>
     <section className="defense-center-workflow" aria-labelledby="defense-center-workflow-title">
       <div className="defense-center-section-heading">
-        <div><span className="ev-eyebrow">SHARED WORKFLOW</span><h3 id="defense-center-workflow-title">How Admin and Teachers work together</h3></div>
-        <span className="defense-center-role">{admin?'ADMIN WORKSPACE':'TEACHER WORKSPACE'}</span>
+        <div><span className="ev-eyebrow">SHARED WORKFLOW</span><h3 id="defense-center-workflow-title">How Admin and Instructor work together</h3></div>
+        <span className="defense-center-role">{admin?'ADMIN WORKSPACE':'Instructor WORKSPACE'}</span>
       </div>
       <div className="defense-center-steps">{steps.map(([number,title,description])=>
         <article className="defense-center-step" key={number}>

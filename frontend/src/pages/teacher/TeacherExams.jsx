@@ -158,7 +158,7 @@ function AssessmentModal({ title, initial, assignedCourses, typeVal, onSave, onC
                       <option value="">No course assigned to your account</option>
                     </select>
                     <small style={{ color: '#dc2626', fontSize: '0.75rem', display: 'block', marginTop: 4, fontWeight: 600 }}>
-                      ⚠️ No course is assigned to your teacher account. Contact administration.
+                      ⚠️ No course is assigned to your instructor account. Contact administration.
                     </small>
                   </>
                 )}

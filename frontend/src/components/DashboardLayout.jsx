@@ -74,7 +74,7 @@ const NAV = {
       section: 'Management',
       items: [
         { to: '/admin/students',   label: 'Student Management', icon: 'graduate' },
-        { to: '/admin/teachers',   label: 'Teacher Management', icon: 'teacher' },
+        { to: '/admin/teachers',   label: 'Instructor Management', icon: 'teacher' },
         { to: '/admin/cohorts', label: 'Years & Cohorts', icon: 'reschedule' },
         { to: '/admin/courses',    label: 'Course Management',  icon: 'book' },
       ],
@@ -267,7 +267,7 @@ const PAGE_META = {
   '/intern': {title:'My Internship',hint:'Attendance, progress and scheduled makeup days.'},
   '/intern/profile': {title:'My Account',hint:'Your internship account.'},
   '/admin/judges': {title:'Judges',hint:'Create judge accounts and assign project defense evaluations.'},
-  '/admin/evaluation-center': {title:'Evaluation Center',hint:'Coordinate project defense reviews between teachers and Admin.'},
+  '/admin/evaluation-center': {title:'Evaluation Center',hint:'Coordinate project defense reviews between instructor and Admin.'},
   '/admin/evaluations': {title:'Course Feedback Forms',hint:'Manage course evaluations and review student feedback.'},
   '/admin/evaluations/new': {title:'Project Defense',hint:'Create or open a project defense evaluation.'},
   '/admin/project-defenses': {title:'Project Defenses',hint:'Evaluate student project presentations.'},
@@ -289,16 +289,16 @@ const PAGE_META = {
   '/admin/profile': { title: 'My Account', hint: 'Update your administrator email and password.' },
   '/admin/students': { title: 'Student Management', hint: 'Add, edit, and manage student records.' },
   '/admin/internships': { title: 'Internships', hint: 'Record internship students and their placement dates.' },
-  '/admin/contracts': { title: 'Teacher Contracts', hint: 'Monitor completed teaching days and contract balances.' },
-  '/admin/teachers': { title: 'Teacher Management', hint: 'Manage faculty accounts and assignments.' },
+  '/admin/contracts': { title: 'Instructor Contracts', hint: 'Monitor completed teaching days and contract balances.' },
+  '/admin/teachers': { title: 'Instructor Management', hint: 'Manage faculty accounts and assignments.' },
   '/admin/courses': { title: 'Course Management', hint: 'Create and organize academic courses.' },
   '/admin/certificates': { title: 'Certificates', hint: 'Issue certificates for completed courses.' },
   '/admin/exams': { title: 'Exam & Quiz Management', hint: 'Schedule and configure assessments.' },
   '/admin/marks': { title: 'Marks & Results', hint: 'Review student marks and course results.' },
-  '/admin/teacher-attendance': { title: 'Teacher Attendance', hint: 'Mark attendance and schedule makeup classes.' },
+  '/admin/teacher-attendance': { title: 'Instructor Attendance', hint: 'Mark attendance and schedule makeup classes.' },
   '/admin/attendance': { title: 'Attendance', hint: 'Track and review class attendance.' },
   '/admin/analytics': { title: 'Analytics & Reports', hint: 'Insights and performance summaries.' },
-  '/teacher': { title: 'Teacher Dashboard', hint: 'Your courses, exams, and class at a glance.' },
+  '/teacher': { title: 'Instructor Dashboard', hint: 'Your courses, exams, and class at a glance.' },
   '/teacher/students': { title: 'Students', hint: 'Students enrolled in your assigned courses.' },
   '/teacher/my-course': { title: 'My Course', hint: 'Course information, outlines, materials, students and assessments.' },
   '/teacher/exams': { title: 'Exams & Quizzes', hint: 'Create and manage assessments.' },
@@ -309,7 +309,7 @@ const PAGE_META = {
   '/student/courses': { title: 'My Courses', hint: 'Find your classes, follow lessons, and download study materials.' },
   '/student/results': { title: 'Results & Certificates', hint: 'Review your published marks and earned certificates.' },
   '/student/assessments': { title: 'Exams & Quizzes', hint: 'See upcoming exams and quizzes so you can prepare.' },
-  '/student/notes': { title: 'Study Notes', hint: 'Browse study materials shared by your teachers.' },
+  '/student/notes': { title: 'Study Notes', hint: 'Browse study materials shared by your instructor.' },
   '/student/attendance': { title: 'My Attendance', hint: 'Review your class attendance and track your progress.' },
   '/student/profile': { title: 'My Profile', hint: 'Manage your personal information and student account.' },
 };
@@ -331,7 +331,7 @@ function getStudentPageMeta(pathname, search) {
 
   if (pathname === '/student/courses') {
     if (tab === 'outline') return {title:'Course Outline',hint:'Follow published lessons and track your course progress.',variant:'courses'};
-    if (tab === 'notes') return {title:'Study Notes',hint:'Browse and download study materials shared by your teachers.',variant:'notes'};
+    if (tab === 'notes') return {title:'Study Notes',hint:'Browse and download study materials shared by your instructor.',variant:'notes'};
     return {...page,variant:'courses'};
   }
   if (pathname === '/student/assessments') {
