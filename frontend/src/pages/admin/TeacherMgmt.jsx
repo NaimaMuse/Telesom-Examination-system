@@ -19,7 +19,7 @@ const TEACHER_FIELDS = [
 const TEACHER_EDIT_FIELDS = [
   ...TEACHER_FIELDS,
   { key: 'newPassword', label: 'New password (optional)', type: 'password' },
-  { key: 'teacherId', label: 'Teacher ID', type: 'text', required: true },
+  { key: 'teacherId', label: 'Instructor ID', type: 'text', required: true },
   { key: 'gender', label: 'Gender', type: 'select', options: ['male', 'female'] },
   { key: 'status', label: 'Status', type: 'select', options: ['active', 'on_leave', 'inactive'], required: true },
   { key: 'course', label: 'Assigned course', type: 'course' },
@@ -68,13 +68,13 @@ function CrudModal({ title, fields, initial, courses, coursesLoading, onSave, on
     setSaving(true);
     setError('');
     try { await onSave(form); }
-    catch (saveError) { setError(saveError.response?.data?.message || saveError.message || 'Teacher could not be saved.'); }
+    catch (saveError) { setError(saveError.response?.data?.message || saveError.message || 'Instructor could not be saved.'); }
     finally { setSaving(false); }
   };
   return (
     <div className="modal-overlay" onClick={onClose}>
       <div className={`modal-box teacher-form-modal${initial?._id ? '' : ' teacher-create-modal'}`} role="dialog" aria-modal="true" aria-labelledby="teacher-form-title" onClick={e => e.stopPropagation()}>
-        <div className="modal-header teacher-form-header"><div><span className="teacher-form-eyebrow">TELESOM ACADEMY</span><h2 className="modal-title" id="teacher-form-title">{title}</h2><p>Teacher account &amp; teaching contract</p></div><button type="button" className="modal-close" aria-label="Close teacher form" onClick={onClose}>×</button></div>
+        <div className="modal-header teacher-form-header"><div><span className="teacher-form-eyebrow">TELESOM ACADEMY</span><h2 className="modal-title" id="teacher-form-title">{title}</h2><p>Instructor account &amp; teaching contract</p></div><button type="button" className="modal-close" aria-label="Close instructor form" onClick={onClose}>×</button></div>
         <form onSubmit={handleSubmit}>
           <div className="modal-body">
             <div className="grid-2 teacher-form-grid">
@@ -93,7 +93,7 @@ function CrudModal({ title, fields, initial, courses, coursesLoading, onSave, on
               ))}
             </div>
             {selectedCourse && <WeeklySchedulePreview schedule={selectedCourse.teachingSchedule || []} title="Assigned course schedule" />}
-            {!initial?._id && <p className="teacher-password-hint">The teacher signs in with the password you set.</p>}
+            {!initial?._id && <p className="teacher-password-hint">The instructor signs in with the password you set.</p>}
             {initial?._id && <section className="teacher-edit-contract"><h3>Teaching contract</h3>
               {contractsLoading?<p>Loading contracts…</p>:contractLoadError?<p role="alert">{contractLoadError}</p>:!teacherContracts.length?<p>No saved contract found. Create one in Teaching &amp; Outlines.</p>:<>
               <label className="form-label" htmlFor="teacher-edit-contract">Course / Year / Cohort</label><select id="teacher-edit-contract" className="form-control" value={form.editContractId||''} onChange={event=>chooseContract(teacherContracts.find(contract=>contract._id===event.target.value))}>{teacherContracts.map(contract=><option key={contract._id} value={contract._id}>{contract.course?.title||contract.course?.name} · {contract.academicYear} / {contract.cohort} · {contract.contractStatus}</option>)}</select>
@@ -104,7 +104,7 @@ function CrudModal({ title, fields, initial, courses, coursesLoading, onSave, on
           {error && <div className="teacher-create-error" role="alert">{error}</div>}
           <div className="modal-footer">
             <button type="button" className="btn btn-secondary" onClick={onClose}>Cancel</button>
-            <button type="submit" className="btn btn-primary" disabled={saving || coursesLoading || courses.length === 0 || contractsLoading || !!contractLoadError}>{saving?'Saving…':initial?._id?'Save changes':'Create teacher'}</button>
+            <button type="submit" className="btn btn-primary" disabled={saving || coursesLoading || courses.length === 0 || contractsLoading || !!contractLoadError}>{saving?'Saving…':initial?._id?'Save changes':'Create instructor'}</button>
           </div>
         </form>
       </div>
@@ -117,7 +117,7 @@ function TeacherDetailsModal({ teacher, courseAssignment, loading, error, onClos
   const courseName = course?.title || course?.name;
   const details = [
     ['Full name', teacher.name],
-    ['Teacher ID', teacher.teacherId],
+    ['Instructor ID', teacher.teacherId],
     ['Account status', teacher.user?.isActive === false ? 'Inactive' : (teacher.status || 'Active')],
     ['Work email', teacher.email],
     ['Phone', teacher.phone],
@@ -130,13 +130,13 @@ function TeacherDetailsModal({ teacher, courseAssignment, loading, error, onClos
     <div className="modal-overlay" onClick={onClose}>
       <section className="modal-box teacher-details-modal" role="dialog" aria-modal="true" aria-labelledby="teacher-details-title" onClick={(event) => event.stopPropagation()}>
         <header className="modal-header teacher-details-header">
-          {teacher.profilePicture && <img className="teacher-details-avatar" style={{objectFit:'cover'}} src={teacher.profilePicture} alt="Teacher profile"/>}<div className="teacher-details-avatar" style={teacher.profilePicture?{display:'none'}:undefined} aria-hidden="true">{(teacher.name || 'T').split(' ').slice(0, 2).map((part) => part[0]).join('').toUpperCase()}</div>
-          <div className="teacher-details-heading"><span className="teacher-directory-kicker">FACULTY PROFILE</span><h2 className="modal-title" id="teacher-details-title">{teacher.name || 'Teacher details'}</h2><p>{teacher.email || 'Email not provided'}</p></div>
-          <button type="button" className="modal-close" aria-label="Close teacher details" onClick={onClose}>×</button>
+          {teacher.profilePicture && <img className="teacher-details-avatar" style={{objectFit:'cover'}} src={teacher.profilePicture} alt="Instructor profile"/>}<div className="teacher-details-avatar" style={teacher.profilePicture?{display:'none'}:undefined} aria-hidden="true">{(teacher.name || 'T').split(' ').slice(0, 2).map((part) => part[0]).join('').toUpperCase()}</div>
+          <div className="teacher-details-heading"><span className="teacher-directory-kicker">FACULTY PROFILE</span><h2 className="modal-title" id="teacher-details-title">{teacher.name || 'Instructor details'}</h2><p>{teacher.email || 'Email not provided'}</p></div>
+          <button type="button" className="modal-close" aria-label="Close instructor details" onClick={onClose}>×</button>
         </header>
         <div className="modal-body teacher-details-body">
           {loading ? (
-            <div className="teacher-details-loading"><div className="spinner" /><span>Loading teacher profile…</span></div>
+            <div className="teacher-details-loading"><div className="spinner" /><span>Loading instructor profile…</span></div>
           ) : error ? (
             <div className="teacher-details-error" role="alert">{error}</div>
           ) : <>
@@ -199,7 +199,7 @@ function TeacherCredentialsModal({ credentials, onClose }) {
 
   const credentialRows = [
     ['Email address', credentials.email],
-    ['Teacher ID', credentials.teacherId],
+    ['Instructor ID', credentials.teacherId],
     ['Password', credentials.temporaryPassword],
   ];
 
@@ -209,12 +209,12 @@ function TeacherCredentialsModal({ credentials, onClose }) {
         <header className="modal-header teacher-credentials-header">
           <div>
             <span className="teacher-credentials-kicker">ACCOUNT READY</span>
-            <h2 className="modal-title" id="teacher-credentials-title">Teacher sign-in details</h2>
+            <h2 className="modal-title" id="teacher-credentials-title">Instructor sign-in details</h2>
           </div>
           <button type="button" className="modal-close" aria-label="Close credentials" onClick={onClose}>×</button>
         </header>
         <div className="modal-body teacher-credentials-body">
-          <div className="teacher-credentials-success"><span aria-hidden="true">✓</span><div><strong>{credentials.name}</strong><p>Teacher account ready</p></div><span className="teacher-ready-pill">Created</span></div>
+          <div className="teacher-credentials-success"><span aria-hidden="true">✓</span><div><strong>{credentials.name}</strong><p>Instructor account ready</p></div><span className="teacher-ready-pill">Created</span></div>
           <section className="teacher-credential-section" aria-label="Sign-in credentials">
             <h3 className="visually-hidden">Sign-in credentials</h3>
             <div className="teacher-credential-list">
@@ -238,7 +238,7 @@ function TeacherCredentialsModal({ credentials, onClose }) {
           {copyError && <p className="teacher-credential-copy-error" role="alert">{copyError}</p>}
         </div>
         <footer className="modal-footer teacher-credentials-footer">
-          <span>Share these details privately with the teacher.</span>
+          <span>Share these details privately with the instructor.</span>
           <button type="button" className="btn btn-primary" onClick={onClose}>Done</button>
         </footer>
       </section>
@@ -253,12 +253,12 @@ export default function TeacherMgmt() {
   const isAttendance = params.get('view') === 'attendance';
 
   const navigation = (
-    <nav className="teacher-management-nav" aria-label="Teacher management">
+    <nav className="teacher-management-nav" aria-label="Instructor management">
       <Link to="/admin/teachers" aria-current={!isAttendance ? 'page' : undefined}>
         <TeachingIcon name="users" size={16}/> Directory
       </Link>
       <Link to="/admin/teachers?view=attendance" aria-current={isAttendance ? 'page' : undefined}>
-        <TeachingIcon name="calendar" size={16}/> Teacher Attendance
+        <TeachingIcon name="calendar" size={16}/> Instructor Attendance
       </Link>
     </nav>
   );
@@ -363,7 +363,7 @@ function TeacherDirectory({ navigation }) {
       const [response, contractsResponse] = await Promise.all([api.get(`/teachers/${teacher._id}/details`), api.get('/teacher-contracts', {params:{teacher:teacher._id}})]);
       if (requestId !== teacherDetailsRequest.current) return;
       const record = response.data?.data || response.data?.teacher;
-      if (!record) throw new Error('Teacher profile could not be found.');
+      if (!record) throw new Error('Instructor profile could not be found.');
       setSelectedTeacher({
         ...record,
         contracts: contractsResponse.data?.contracts || [],
@@ -372,7 +372,7 @@ function TeacherDirectory({ navigation }) {
       });
     } catch (error) {
       if (requestId === teacherDetailsRequest.current) {
-        setTeacherDetailsError(error.response?.data?.message || error.message || 'Could not load this teacher profile.');
+        setTeacherDetailsError(error.response?.data?.message || error.message || 'Could not load this instructor profile.');
       }
     } finally {
       if (requestId === teacherDetailsRequest.current) setTeacherDetailsLoading(false);
@@ -420,7 +420,7 @@ function TeacherDirectory({ navigation }) {
     const teacher = response.data?.data?.teacher;
     const { email, temporaryPassword } = response.data?.data?.credentials || {};
     const teacherId = teacher?.teacherId;
-    if (!teacher?._id) throw new Error('Teacher was created but the server did not return its profile ID.');
+    if (!teacher?._id) throw new Error('Instructor was created but the server did not return its profile ID.');
 
     let assignmentWarning = '';
     try {
@@ -435,7 +435,7 @@ function TeacherDirectory({ navigation }) {
       });
       await api.post('/teacher-contracts', {teacher:teacher._id, course:course._id, academicYear:form.contractAcademicYear || course.academicYear || String(new Date().getFullYear()), cohort:form.contractCohort, startDate:form.contractStart, endDate:form.contractEnd || null, dayBasis:'calendar',totalDays:contractDurationDays(form.contractStart,form.contractDays,form.contractDurationUnit?.toLowerCase())});
     } catch (assignmentError) {
-      assignmentWarning = assignmentError.response?.data?.message || 'The account was created, but the course assignment or contract could not be saved. Complete setup in Teacher Contracts.';
+      assignmentWarning = assignmentError.response?.data?.message || 'The account was created, but the course assignment or contract could not be saved. Complete setup in Instructor Contracts.';
     }
 
     setCreatedCredentials({ name: form.name, email, teacherId, temporaryPassword, course: course.title || course.name, warning: assignmentWarning });
@@ -452,7 +452,7 @@ function TeacherDirectory({ navigation }) {
       setTeachers(current => current.filter(teacher => teacher._id !== deleteTarget._id));
       setDeleteTarget(null);
     } catch (error) {
-      setDeleteError(error.response?.data?.message || 'Could not delete this teacher. Please try again.');
+      setDeleteError(error.response?.data?.message || 'Could not delete this instructor. Please try again.');
     } finally {
       setDeleting(false);
     }
@@ -461,7 +461,7 @@ function TeacherDirectory({ navigation }) {
   return (
     <div className="teacher-directory-page">
       <div className="teacher-directory-top">
-        <div className="teacher-directory-stats" aria-label="Teacher totals">
+        <div className="teacher-directory-stats" aria-label="Instructor totals">
           <div><span className="teacher-stat-label">ACTIVE</span><strong>{activeTeachers}</strong><small>Active accounts</small></div>
           <div><span className="teacher-stat-label">ASSIGNED</span><strong>{assignedTeachers}</strong><small>With a course</small></div>
           <div><span className="teacher-stat-label">UNASSIGNED</span><strong>{unassignedTeachers}</strong><small>Need a course assignment</small></div>
@@ -473,7 +473,7 @@ function TeacherDirectory({ navigation }) {
         <header className="teacher-directory-panel-header">
           <div>
             <span className="teacher-directory-kicker">STAFF RECORDS</span>
-            <h2>Teachers <span>{filtered.length}</span></h2>
+            <h2>Instructor <span>{filtered.length}</span></h2>
           </div>
           <div className="teacher-directory-header-actions">
           {teachers.length>currentTeachers.length && <button type="button" className="teacher-directory-details-toggle" aria-pressed={showInactive} onClick={()=>{setShowInactive(current=>!current);setPage(1);}}>
@@ -483,7 +483,7 @@ function TeacherDirectory({ navigation }) {
             {showDirectoryDetails ? 'Hide details' : 'View details'}
           </button>
           <button type="button" className="teacher-directory-add" onClick={() => { setEditTarget(null); setShowModal(true); }}>
-            <span aria-hidden="true">+</span> Add teacher
+            <span aria-hidden="true">+</span> Add instructor
           </button>
           </div>
         </header>
@@ -492,13 +492,13 @@ function TeacherDirectory({ navigation }) {
           <div className="teacher-directory-loading"><div className="spinner" /><span>Loading faculty records…</span></div>
         ) : paginated.length === 0 ? (
           <div className="teacher-directory-empty">
-            <span aria-hidden="true">T</span><h3>No teachers yet</h3><p>Add a teacher to begin building the faculty directory.</p>
-            <button type="button" className="teacher-directory-add" onClick={() => { setEditTarget(null); setShowModal(true); }}>+ Add first teacher</button>
+            <span aria-hidden="true">T</span><h3>No instructors yet</h3><p>Add an instructor to begin building the faculty directory.</p>
+            <button type="button" className="teacher-directory-add" onClick={() => { setEditTarget(null); setShowModal(true); }}>+ Add first instructor</button>
           </div>
         ) : (
           <div className="table-responsive teacher-directory-table-wrap">
             <table className="data-table teacher-directory-table">
-              <thead><tr><th>Faculty member</th><th>Course</th><th>Phone</th><th>Status</th>{showDirectoryDetails && <><th>Teacher ID</th><th>Course description</th></>}<th><span className="visually-hidden">Actions</span></th></tr></thead>
+              <thead><tr><th>Faculty member</th><th>Course</th><th>Phone</th><th>Status</th>{showDirectoryDetails && <><th>Instructor ID</th><th>Course description</th></>}<th><span className="visually-hidden">Actions</span></th></tr></thead>
               <tbody> 
                 {paginated.map((teacher) => {
                   const assignment = getTeacherAssignment(teacher);
@@ -508,7 +508,7 @@ function TeacherDirectory({ navigation }) {
                     <td>
                       <div className="teacher-directory-person">
                         <span className="teacher-directory-avatar" aria-hidden="true">{(teacher.name || 'T').split(' ').slice(0, 2).map((part) => part[0]).join('').toUpperCase()}</span>
-                        <span><strong>{teacher.name || 'Teacher'}</strong><small>{teacher.email || 'Email not provided'}</small></span>
+                        <span><strong>{teacher.name || 'Instructor'}</strong><small>{teacher.email || 'Email not provided'}</small></span>
                       </div>
                     </td>
                     <td><span className="teacher-department-tag">{assignedCourse ? `${assignedCourse.courseCode ? `${assignedCourse.courseCode} · ` : ''}${assignedCourse.title || assignedCourse.name || 'Course'}` : 'Not assigned'}</span></td>
@@ -519,7 +519,7 @@ function TeacherDirectory({ navigation }) {
                       <div className="teacher-directory-actions">
                         <button type="button" className="teacher-directory-edit" onClick={() => viewTeacherDetails(teacher)}>View</button>
                         <button type="button" className="teacher-directory-edit" onClick={() => { setEditTarget({...teacher, course: getTeacherAssignment(teacher)?.course?._id || getTeacherAssignment(teacher)?.course || '', status: teacher.status || 'active'}); setShowModal(true); }}>Edit</button>
-                        <button type="button" className="teacher-directory-delete" aria-label={`Delete ${teacher.name || 'teacher'}`} title="Delete teacher" onClick={() => { setDeleteError(''); setDeleteTarget(teacher); }}>×</button>
+                        <button type="button" className="teacher-directory-delete" aria-label={`Delete ${teacher.name || 'instructor'}`} title="Delete instructor" onClick={() => { setDeleteError(''); setDeleteTarget(teacher); }}>×</button>
                       </div>
                     </td>
                   </tr>
@@ -540,7 +540,7 @@ function TeacherDirectory({ navigation }) {
         </footer>
       </section>
 
-      {showModal && <CrudModal title={editTarget?'Edit Teacher':'Add New Teacher'} fields={editTarget ? TEACHER_EDIT_FIELDS : [...TEACHER_FIELDS, { key: 'password', label: 'Password', type: 'password', required: true }, { key: 'course', label: 'Course', type: 'course', required: true }, { key: 'contractDays', label: 'Contract duration', type: 'number', required: true }, { key: 'contractDurationUnit', label: 'Duration unit', type: 'select', options: ['Days', 'Months'] }, { key: 'contractCohort', label: 'Contract cohort', type: 'cohort', required: true }, { key: 'contractStart', label: 'Start date', type: 'date', required: true }, { key: 'contractEnd', label: 'End date (calculated)', type: 'date' }]} initial={editTarget||{}} courses={courses} coursesLoading={coursesLoading} onSave={handleSave} onClose={()=>{setShowModal(false);setEditTarget(null);}} />}
+      {showModal && <CrudModal title={editTarget?'Edit Instructor':'Add New Instructor'} fields={editTarget ? TEACHER_EDIT_FIELDS : [...TEACHER_FIELDS, { key: 'password', label: 'Password', type: 'password', required: true }, { key: 'course', label: 'Course', type: 'course', required: true }, { key: 'contractDays', label: 'Contract duration', type: 'number', required: true }, { key: 'contractDurationUnit', label: 'Duration unit', type: 'select', options: ['Days', 'Months'] }, { key: 'contractCohort', label: 'Contract cohort', type: 'cohort', required: true }, { key: 'contractStart', label: 'Start date', type: 'date', required: true }, { key: 'contractEnd', label: 'End date (calculated)', type: 'date' }]} initial={editTarget||{}} courses={courses} coursesLoading={coursesLoading} onSave={handleSave} onClose={()=>{setShowModal(false);setEditTarget(null);}} />}
       {deleteTarget && <ConfirmModal message={`Permanently delete "${deleteTarget.name}" and their login account? This cannot be undone.`} error={deleteError} onConfirm={handleDelete} onCancel={()=>setDeleteTarget(null)} loading={deleting} />}
       {createdCredentials && <TeacherCredentialsModal credentials={createdCredentials} onClose={() => setCreatedCredentials(null)} />}
       {selectedTeacher && <TeacherDetailsModal teacher={selectedTeacher} courseAssignment={selectedTeacher.assignedCourse || null} loading={teacherDetailsLoading} error={teacherDetailsError} onClose={() => { teacherDetailsRequest.current += 1; setSelectedTeacher(null); setTeacherDetailsError(''); }} />}

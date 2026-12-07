@@ -137,7 +137,7 @@ function EnrolledCourses() {
         <span aria-hidden="true"><TeachingIcon name="book" size={20}/></span>
         <div>
           <h3>{search ? 'No matching courses' : 'No courses enrolled'}</h3>
-          <p>{search ? 'Try another course name, teacher or semester.' : 'Contact the admin to enroll in courses.'}</p>
+          <p>{search ? 'Try another course name, instructor or semester.' : 'Contact the admin to enroll in courses.'}</p>
         </div>
       </div>}
     </>}

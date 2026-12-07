@@ -36,7 +36,7 @@ export default function StudentNotes() {
       </div>
 
       {loading?<div className="spinner-wrap"><div className="spinner"/></div>
-        :filtered.length===0?<div className="card"><div className="empty-state"><div className="empty-state-icon">📄</div><h3>{search ? 'No matching notes' : 'No notes available'}</h3><p>Your teachers haven't uploaded any notes yet.</p></div></div>
+        :filtered.length===0?<div className="card"><div className="empty-state"><div className="empty-state-icon">📄</div><h3>{search ? 'No matching notes' : 'No notes available'}</h3><p>Your instructor haven't uploaded any notes yet.</p></div></div>
         :(
         <div className="card">
           <div className="card-body" style={{padding:'1rem 1.4rem'}}>

@@ -6,8 +6,8 @@ import AnnouncementRecipients from './AnnouncementRecipients';
 import './AnnouncementCenter.css';
 
 const recipientGroups = {admin:['teacher', 'student'], teacher:['admin', 'student']};
-const groupLabels = {admin:'Admins', teacher:'Teachers', student:'Students'};
-const roleLabels = {admin:'Admin', teacher:'Teacher'};
+const groupLabels = {admin:'Admins', teacher:'Instructor', student:'Students'};
+const roleLabels = {admin:'Admin', teacher:'Instructor'};
 const dateFormat = new Intl.DateTimeFormat(undefined, {
   dateStyle:'medium', timeStyle:'short', timeZone:'Africa/Nairobi',
 });
@@ -199,7 +199,7 @@ export default function AnnouncementCenter({ role }) {
                   <label>Recipient type
                     <select className="form-control" value={targeted ? 'selected' : 'groups'} disabled={saving}
                       onChange={event => { setTargeted(event.target.value === 'selected'); setSendError(''); }}>
-                      <option value="selected">Select a teacher and students</option>
+                      <option value="selected">Select an instructor and students</option>
                       <option value="groups">Send to groups</option>
                     </select>
                   </label>

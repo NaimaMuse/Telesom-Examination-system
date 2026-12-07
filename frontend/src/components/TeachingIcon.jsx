@@ -5,7 +5,7 @@ export default function TeachingIcon({name, size=20}) {
     megaphone: <path d="M3 10a2 2 0 0 1 2-2h4l10-4v16L9 16H5a2 2 0 0 1-2-2Zm6-2v8m-3 0 1.5 5h3L9 16m13-6v4"/>,
     menu: <path d="M3 6h18M3 12h18M3 18h18"/>,
     graduate: <><path d="m2 9 10-5 10 5-10 5Z M6 11v6c4 3 8 3 12 0v-6 M22 9v7"/></>,
-    teacher: <><rect x="8" y="3" width="13" height="12" rx="2"/><circle cx="5" cy="13" r="3"/><path d="M1 22v-2a4 4 0 0 1 8 0v2m3-15h5m-5 4h3m-1 4v5m-3 1h6"/></>,
+    instructor: <><rect x="8" y="3" width="13" height="12" rx="2"/><circle cx="5" cy="13" r="3"/><path d="M1 22v-2a4 4 0 0 1 8 0v2m3-15h5m-5 4h3m-1 4v5m-3 1h6"/></>,
     chart: <><path d="M3 3v18h18M7 16v-5m5 5V7m5 9V4"/></>,
     clipboard: <><rect x="5" y="4" width="14" height="18" rx="2"/><rect x="9" y="2" width="6" height="4" rx="1"/><path d="m8 13 2 2 5-5m-7 8h8"/></>,
     profile: <><circle cx="12" cy="8" r="4"/><path d="M4 22v-2a8 8 0 0 1 16 0v2"/></>,

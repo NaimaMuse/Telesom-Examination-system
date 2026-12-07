@@ -13,7 +13,7 @@ export default function AnnouncementRecipients({ draft, setDraft, disabled }) {
         if (!request.signal.aborted) setDirectory({teachers:data.teachers});
       })
       .catch(() => {
-        if (!request.signal.aborted) setDirectory({error:'Could not load teachers.'});
+        if (!request.signal.aborted) setDirectory({error:'Could not load instructor.'});
       });
     return () => request.abort();
   }, []);
@@ -26,7 +26,7 @@ export default function AnnouncementRecipients({ draft, setDraft, disabled }) {
         if (!request.signal.aborted) setRoster({teacherId, students:data.students});
       })
       .catch(() => {
-        if (!request.signal.aborted) setRoster({teacherId, error:'Could not load students for this teacher.'});
+        if (!request.signal.aborted) setRoster({teacherId, error:'Could not load students for this instructor.'});
       });
     return () => request.abort();
   }, [teacherId]);
@@ -40,14 +40,14 @@ export default function AnnouncementRecipients({ draft, setDraft, disabled }) {
     <fieldset className="announcement-targets" disabled={disabled}>
       <legend>Choose recipients</legend>
       <label className="announcement-teacher-select">
-        Teacher
+        Instructor
         <select className="form-control" required disabled={!directory?.teachers?.length} value={teacherId}
           onChange={event => {
             const id = event.target.value;
             setRoster(null);
             setDraft(current => ({...current, teacherId:id, studentIds:[]}));
           }}>
-          <option value="">{directory?.teachers?.length ? 'Select a teacher' : directory ? 'No teachers available' : 'Loading teachers…'}</option>
+          <option value="">{directory?.teachers?.length ? 'Select an instructor' : directory ? 'No instructor available' : 'Loading instructor…'}</option>
           {directory?.teachers?.map(teacher => (
             <option key={teacher.id} value={teacher.id}>{teacher.name} · {teacher.teacherId}</option>
           ))}
@@ -59,13 +59,13 @@ export default function AnnouncementRecipients({ draft, setDraft, disabled }) {
           <label className="announcement-recipient-option">
             <input type="checkbox" checked={includeTeacher}
               onChange={event => setDraft(current => ({...current, includeTeacher:event.target.checked}))}/>
-            Send to this teacher
+            Send to this instructor
           </label>
-          <div className="announcement-roster" role="group" aria-label="Students in this teacher’s courses">
+          <div className="announcement-roster" role="group" aria-label="Students in this instructor’s courses">
             <div className="announcement-roster-heading"><strong>Students</strong><span>{studentIds.length} selected</span></div>
             {!currentRoster && <p role="status">Loading students…</p>}
             {currentRoster?.error && <p className="announcement-error" role="alert">{currentRoster.error}</p>}
-            {currentRoster?.students?.length === 0 && <p>No active students in this teacher’s courses.</p>}
+            {currentRoster?.students?.length === 0 && <p>No active students in this instructor’s courses.</p>}
             {students.length > 0 && (
               <label className="announcement-recipient-option announcement-select-all">
                 <input type="checkbox" checked={allSelected}

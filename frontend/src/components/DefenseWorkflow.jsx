@@ -247,7 +247,7 @@ function FormEditor({original,exam,examId,base,user}){
   }
   const readyToSend=remaining===0&&form.title.trim()&&form.sections.every(section=>
     section.title.trim()&&Number(section.marks)>0&&section.questions.every(question=>question.title.trim()));
-  const sendLabel=target==='admin'?'Send to Admin':'Send to Teacher';
+  const sendLabel=target==='admin'?'Send to Admin':'Send to Instructor';
   return <form className="dw-builder" onSubmit={event=>{event.preventDefault();if(dirty&&!preview)action('save');}}>
     <div className="dw-builder-panel">
       <div className="dw-builder-bar">
@@ -320,7 +320,7 @@ function FormEditor({original,exam,examId,base,user}){
         <div>
           <label className="dw-builder-reviewer"><span>Reviewer</span>
             <select value={recipient} onChange={event=>setRecipient(event.target.value)} disabled={busy}>
-              <option value="">Select {target==='admin'?'an Admin':'a Teacher'}</option>
+              <option value="">Select {target==='admin'?'an Admin':'a Instructor'}</option>
               {options.data?.people.filter(person=>person.role===target).map(person=><option key={person._id} value={person._id}>{person.name}</option>)}
             </select>
           </label>
