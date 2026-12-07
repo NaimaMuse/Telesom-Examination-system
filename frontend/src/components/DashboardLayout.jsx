@@ -391,12 +391,7 @@ export default function DashboardLayout({ role }) {
   const search = pageSearch.path === location.pathname ? pageSearch.query : '';
   const setSearch = query => setPageSearch({ path: location.pathname, query });
 
-  const navSections = (NAV[role] || []).map(section => {
-    if (role !== 'student' || section.section !== 'Academics' || !internship.access) return section;
-    return {...section,items:[...section.items,{
-      to:'/student/internship',label:'My Internship',icon:'briefcase',internship:true,
-    }]};
-  });
+  const navSections = NAV[role] || [];
   const userRole = role.toUpperCase();
   const pageMeta = getPageMeta(location.pathname);
   const studentPageMeta = role === 'student' ? getStudentPageMeta(location.pathname, location.search) : null;
