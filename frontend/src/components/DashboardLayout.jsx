@@ -77,6 +77,8 @@ const NAV = {
         { to: '/admin/teachers',   label: 'Instructor Management', icon: 'teacher' },
         { to: '/admin/cohorts', label: 'Years & Cohorts', icon: 'reschedule' },
         { to: '/admin/courses',    label: 'Course Management',  icon: 'book' },
+        { to: '/admin/internships', label: 'Internships', icon: 'briefcase' },
+        { to: '/admin/judges', label: 'Judges', icon: 'users' },
       ],
     },
     {
@@ -90,9 +92,7 @@ const NAV = {
         { to: '/admin/attendance', label: 'Attendance',         icon: 'calendar' },
         { to: '/admin/outlines', label: 'Teaching & Outlines', icon: 'book' },
         { to: '/admin/makeup', label: 'Makeup Classes', icon: 'reschedule' },
-        { to: '/admin/internships', label: 'Internships', icon: 'briefcase' },
         { to: '/admin/certificates', label: 'Certificates', icon: 'graduate' },
-        { to: '/admin/judges', label: 'Judges', icon: 'users' },
       ],
     },
     {
