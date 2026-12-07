@@ -69,3 +69,26 @@
 .dash-shell .dash-sidebar.academy-sidebar .sidebar-brand-text strong:after { content:none; }
 .dash-shell .dash-sidebar.academy-sidebar .sidebar-link-icon svg { width:21px; height:21px; }
 .dash-shell .dash-sidebar.academy-sidebar .sidebar-link:hover { transform:none; }
+.academy-sidebar .sidebar-link.sidebar-internship-link {
+  margin-block: 8px;
+  border: 1px solid #e3bb5680;
+  border-left: 3px solid #edbd43;
+  border-radius: 10px;
+  background: linear-gradient(110deg, #ffffff15, #e5a50015);
+  color: #fff2c6;
+  box-shadow: 0 3px 10px #00332122;
+}
+.academy-sidebar .sidebar-internship-link .sidebar-link-icon {
+  display: grid;
+  place-items: center;
+  border-radius: 7px;
+  background: #ffffff12;
+  color: #f6d67d;
+}
+.academy-sidebar .sidebar-link.sidebar-internship-link:hover { background: #ffffff24; }
+.academy-sidebar .sidebar-link.sidebar-internship-link.active {
+  background: linear-gradient(110deg, #e5a500, #f1c23a);
+  border-color: #f8d774;
+  color: #073d27;
+}
+.academy-sidebar .sidebar-internship-link.active .sidebar-link-icon { color: #073d27; background: #ffffff30; }

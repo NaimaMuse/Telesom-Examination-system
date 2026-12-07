@@ -6,26 +6,44 @@ import ChangePasswordForm from '../../components/ChangePasswordForm';
 import {useAuth} from '../../context/AuthContext';
 import './InternWorkspace.css';
 
+export function useAssignedInternship(enabled = true) {
+  const {user} = useAuth();
+  const [result,setResult] = useState({account:null,access:false,checked:false,error:''});
+  useAutoRefresh(async ({signal,isCurrent}) => {
+    try {
+      const {data} = await api.get('/intern/access',{signal});
+      if (isCurrent()) setResult({account:user?._id,access:data.access === true,checked:true,error:''});
+    } catch {
+      if (isCurrent()) setResult({account:user?._id,access:false,checked:true,error:'Could not check internship access.'});
+    }
+  }, {enabled:enabled && Boolean(user),deps:[user?._id]});
+  return result.account === user?._id ? result : {access:false,checked:false,error:''};
+}
+
 export const todayKey = () => new Intl.DateTimeFormat('sv-SE',{timeZone:'Africa/Nairobi'}).format(new Date());
 export const formatInternDate = value => value ? new Date(value + 'T12:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'Africa/Nairobi'}) : '—';
 
 export function InternAttendanceHistory({rows}) {
-  return <div className="intern-table"><table><thead><tr>
+  return <div className="intern-table intern-history-table"><table><thead><tr>
     <th>Date</th><th>Attendance</th><th>Type</th><th>Makeup day</th><th>Notes</th>
-  </tr></thead><tbody>{rows.map(row => <tr key={row._id}>
+  </tr></thead><tbody>{rows.length ? rows.map(row => <tr key={row._id}>
     <td>{formatInternDate(row.date)}</td>
     <td><span className={'intern-status status-' + row.status}>{row.status}</span></td>
     <td>{row.makeupFor ? 'Makeup' : 'Regular'}</td>
     <td>{row.rescheduledDate ? <>{formatInternDate(row.rescheduledDate)}{rows.some(item => String(item.makeupFor) === row._id && ['present','late'].includes(item.status)) ? ' · Completed' : ''}</> : ['absent','excused'].includes(row.status) ? 'To be scheduled' : '—'}</td>
     <td>{row.note || '—'}</td>
-  </tr>)}</tbody></table>{!rows.length && <p className="intern-empty">No attendance recorded yet.</p>}</div>;
+  </tr>) : <tr><td className="intern-history-empty" colSpan="5"><span><TeachingIcon name="calendar" size={18}/></span><div><strong>No attendance recorded yet</strong><small>Your attendance entries will appear here.</small></div></td></tr>}</tbody></table></div>;
 }
 
 export function InternSummary({summary}) {
+  const icons = ['calendar','check','calendar','clock'];
   return <dl className="intern-stats">{[
     ['Required days',summary.required],['Completed days',summary.completed],
     ['Days remaining',summary.remaining],['Attendance',summary.percentage == null ? '—' : summary.percentage + '%'],
-  ].map(([label,value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>;
+  ].map(([label,value],index) => <div key={label}>
+    <span className="intern-stat-icon"><TeachingIcon name={icons[index]} size={18}/></span>
+    <span className="intern-stat-copy"><dt>{label}</dt><dd>{value}</dd></span>
+  </div>)}</dl>;
 }
 
 function InternAttendanceCalendar({rows}) {
@@ -38,9 +56,9 @@ function InternAttendanceCalendar({rows}) {
     const next = new Date(Date.UTC(first.getUTCFullYear(),first.getUTCMonth()+direction,1,12));
     setMonth(next.toISOString().slice(0,7));
   };
-  return <section className="intern-panel"><header className="intern-calendar-heading">
-    <h2>Attendance calendar</h2>
-    <div><button type="button" aria-label="Previous month" onClick={() => move(-1)}>‹</button>
+  return <section className="intern-panel intern-calendar-panel"><header className="intern-calendar-heading">
+    <div className="intern-panel-title"><span className="intern-panel-icon"><TeachingIcon name="calendar" size={16}/></span><h2>Attendance calendar</h2></div>
+    <div className="intern-month-controls"><button type="button" aria-label="Previous month" onClick={() => move(-1)}>‹</button>
       <strong aria-live="polite">{first.toLocaleDateString('en-GB',{month:'long',year:'numeric',timeZone:'Africa/Nairobi'})}</strong>
       <button type="button" aria-label="Next month" onClick={() => move(1)}>›</button></div>
   </header><div className="intern-calendar">
@@ -52,9 +70,12 @@ function InternAttendanceCalendar({rows}) {
       const label = row?.status || (makeupDates.has(date) ? 'Makeup' : '');
       return <div className={row ? 'status-' + row.status : makeupDates.has(date) ? 'intern-day-makeup' : ''} key={date}
         aria-current={date === todayKey() ? 'date' : undefined} aria-label={formatInternDate(date) + (label ? ' · ' + label : '')}>
-        <span>{index+1}</span><small>{label}</small>
+        <span className="intern-calendar-day">{index+1}</span>{label && <small>{label}</small>}
       </div>;
     })}
+  </div><div className="intern-calendar-legend" aria-label="Attendance status legend">
+    <span className="legend-present">Present</span><span className="legend-late">Late</span>
+    <span className="legend-absent">Absent</span><span className="legend-excused">Excused</span><span className="legend-makeup">Makeup</span>
   </div><p className="intern-notice">Present and late days count toward completion. Absent and excused days need a makeup day.</p></section>;
 }
 
@@ -74,9 +95,6 @@ export default function InternDashboard() {
     !current.attendance.some(item => String(item.makeupFor) === row._id));
 
   return <section className="intern-workspace">
-    <header className="intern-hero"><TeachingIcon name="briefcase" size={28}/><div>
-      <h1>My Internship</h1><p>Your attendance, progress and makeup days.</p>
-    </div></header>
     {error && <p className="intern-error" role="alert">{error}</p>}
     {!data && !error && <p role="status">Loading internship…</p>}
     {data && !current && <p className="intern-empty">No internship has been assigned to your account yet.</p>}
@@ -87,14 +105,16 @@ export default function InternDashboard() {
         </select>
       </label>}
       <InternSummary summary={current.summary}/>
-      <div className="intern-two-columns">
-        <section className="intern-panel"><h2>Placement details</h2><dl className="intern-details">
-          <div><dt>Placement</dt><dd>{current.placement || current.courseName || 'Internship'}</dd></div>
-          <div><dt>Start date</dt><dd>{formatInternDate(current.startDate)}</dd></div>
-          <div><dt>End date</dt><dd>{formatInternDate(current.endDate)}</dd></div>
-          <div><dt>Missed days</dt><dd>{current.summary.absent} absent · {current.summary.excused} excused</dd></div>
-        </dl></section>
-        <section className="intern-panel"><h2>Makeup days</h2>
+      <div className="intern-dashboard-grid">
+        <InternAttendanceCalendar rows={current.attendance}/>
+        <div className="intern-side-stack">
+          <section className="intern-panel intern-placement-card"><div className="intern-panel-title"><span className="intern-panel-icon"><TeachingIcon name="briefcase" size={16}/></span><h2>Placement details</h2></div><dl className="intern-details">
+            <div><dt>Placement</dt><dd>{current.placement || current.courseName || 'Internship'}</dd></div>
+            <div><dt>Start date</dt><dd>{formatInternDate(current.startDate)}</dd></div>
+            <div><dt>End date</dt><dd>{formatInternDate(current.endDate)}</dd></div>
+            <div><dt>Missed days</dt><dd>{current.summary.absent} absent · {current.summary.excused} excused</dd></div>
+          </dl></section>
+          <section className="intern-panel intern-makeup-card"><div className="intern-panel-title"><span className="intern-panel-icon"><TeachingIcon name="reschedule" size={16}/></span><h2>Makeup days</h2></div>
           {makeup.length ? <ul className="intern-makeup-list">{makeup.map(row => <li key={row._id}>
             <TeachingIcon name="calendar" size={18}/><div><strong>{formatInternDate(row.rescheduledDate)}</strong>
               <small>Replaces {formatInternDate(row.date)}{row.rescheduledDate < todayKey() ? ' · Awaiting attendance' : ''}</small>
@@ -102,10 +122,10 @@ export default function InternDashboard() {
           </li>)}</ul> : <p className="intern-empty">No makeup days scheduled.</p>}
           {current.attendance.some(row => ['absent','excused'].includes(row.status) && !row.rescheduledDate) &&
             <p className="intern-notice">A missed day is waiting for the admin to schedule a replacement.</p>}
-        </section>
+          </section>
+        </div>
       </div>
-      <InternAttendanceCalendar rows={current.attendance}/>
-      <section className="intern-panel"><h2>Attendance history</h2><InternAttendanceHistory rows={current.attendance}/></section>
+      <section className="intern-panel intern-history-panel"><div className="intern-panel-title"><span className="intern-panel-icon"><TeachingIcon name="list" size={16}/></span><h2>Attendance history</h2><span className="intern-record-count">{current.attendance.length} {current.attendance.length === 1 ? 'record' : 'records'}</span></div><InternAttendanceHistory rows={current.attendance}/></section>
     </>}
   </section>;
 }
