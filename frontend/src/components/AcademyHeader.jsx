@@ -4,13 +4,8 @@ import NotificationBell from './NotificationBell';
 import AnnouncementCenter from './AnnouncementCenter';
 import './AcademyHeader.css';
 
-<<<<<<< HEAD
 export default function AcademyHeader({role,user,avatar,onToggleMenu,onLogout,search,onSearch,pageTitle,onNotificationNavigate,internshipAccess=false}) {
-  const roleName = {admin:'Admin',teacher:'Teacher',student:'Student',judge:'Judge',intern:'Intern'}[role] || 'User';
-=======
-export default function AcademyHeader({role,user,avatar,onToggleMenu,onLogout,search,onSearch,pageTitle,onNotificationNavigate}) {
   const roleName = {admin:'Admin',teacher:'Instructor',student:'Student',judge:'Judge',intern:'Intern'}[role] || 'User';
->>>>>>> 1381e74893529d0490e95830414b7488b71ba74d
   const accountName = role === 'admin' ? 'Telesom Academy' : user?.name || roleName;
   const searchHint = `Search ${pageTitle || 'this page'}…`;
   const initials = (role === 'admin' ? 'Telesom Academy' : user?.name || roleName).split(' ').filter(Boolean).slice(0,2).map(part=>part[0]).join('').toUpperCase();
