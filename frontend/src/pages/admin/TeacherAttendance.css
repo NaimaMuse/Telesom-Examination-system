@@ -133,6 +133,8 @@
   padding: 7px 14px;
 }
 
+.intern-register-filters { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; }
+
 .teacher-attendance-toolbar h2 { margin: 0; color: var(--register-forest); font-size: 19px; }
 
 .teacher-attendance-date {
@@ -145,7 +147,7 @@
   font-weight: 700;
 }
 
-.teacher-attendance-page .teacher-attendance-date input {
+.teacher-attendance-page .teacher-attendance-date :is(input, select) {
   width: 124px;
   min-height: 28px;
   padding: 3px 6px;
@@ -155,6 +157,7 @@
   color: var(--register-ink);
   font-size: 13px;
 }
+.teacher-attendance-page .teacher-attendance-date select { width: min(220px, 52vw); }
 
 .teacher-attendance-feedback {
   display: flex;
@@ -279,4 +282,46 @@
   .teacher-attendance-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .teacher-attendance-heading { padding: 10px 12px; }
   .teacher-attendance-feedback { margin-inline: 15px; }
+}
+
+/* Internship register refinement */
+.intern-register-page { max-width: 1240px; gap: 11px; }
+.intern-register-page .teacher-attendance-heading { min-height: 82px; padding: 10px 14px; border-radius: 13px; background: linear-gradient(112deg,#103e2c,#176341); }
+.intern-register-page .teacher-attendance-title { gap: 10px; }
+.intern-register-page .teacher-attendance-icon { flex-basis: 34px; height: 34px; border-radius: 10px; }
+.intern-register-page .teacher-attendance-heading h1 { margin: 1px 0 3px; font-size: clamp(1.05rem,1.7vw,1.35rem); }
+.intern-register-page .teacher-attendance-heading p { font-size: 10px; }
+.intern-register-page .teacher-attendance-heading .teacher-attendance-kicker { font-size: 9px; }
+.intern-register-page .teacher-attendance-makeup-link { min-height: 30px; padding: 5px 9px; border-radius: 7px; font-size: 10px; }
+.intern-register-page .teacher-attendance-summary { gap: 9px; }
+.intern-register-page .teacher-attendance-metric { padding: 10px 10px 10px 48px; border-radius: 10px; }
+.intern-register-page .teacher-attendance-metric-icon { inset-inline-start: 10px; width: 29px; height: 29px; border-radius: 8px; }
+.intern-register-page .teacher-attendance-metric dt { font-size: 9px; }
+.intern-register-page .teacher-attendance-metric dd { margin-top: 2px; font-size: 19px; }
+.intern-register-page .teacher-attendance-panel { border-color: #d3e5d8; border-radius: 12px; box-shadow: 0 5px 18px #173a2b0a; }
+.intern-register-page .teacher-attendance-toolbar { gap: 7px 12px; padding: 8px 12px; border-bottom: 1px solid #e5eee7; }
+.intern-register-page .teacher-attendance-toolbar h2 { font-size: 16px; }
+.intern-register-page .intern-register-filters { gap: 7px 11px; }
+.intern-register-page .teacher-attendance-date { gap: 5px; font-size: 10px; }
+.intern-register-page .teacher-attendance-date select { width: min(250px,42vw); min-height: 30px; padding: 3px 8px; border: 1px solid #cfe1d3; border-radius: 7px; background: #f7fbf7; color: #214c33; font-size: 11px; }
+.intern-register-page .teacher-attendance-date input { width: 130px; min-height: 30px; padding: 3px 7px; border-radius: 7px; font-size: 11px; }
+.intern-register-page .teacher-attendance-feedback { margin: 8px 12px; padding: 7px 10px; font-size: 10px; }
+.intern-register-page .teacher-attendance-empty { gap: 6px; padding: 20px 12px; border-top: 0; }
+.intern-register-page .teacher-attendance-empty p { font-size: 11px; }
+.intern-register-page .teacher-attendance-table table { min-width: 620px; }
+.intern-register-page .teacher-attendance-table thead th { padding: 7px 11px; border-bottom: 2px solid #e4bd52; font-size: 10px; }
+.intern-register-page .teacher-attendance-table tbody :is(th,td) { padding: 5px 10px; font-size: 11px; }
+.intern-register-page .teacher-attendance-avatar { flex-basis: 25px; height: 25px; border-radius: 8px; font-size: 10px; }
+.intern-register-page .teacher-attendance-person { gap: 8px; }
+.intern-register-page .teacher-attendance-person small,.intern-register-page .teacher-attendance-table small { margin-top: 2px; font-size: 9px; }
+.intern-register-page .teacher-attendance-status { padding: 3px 7px; font-size: 9px; }
+.intern-register-page .teacher-attendance-mark button,.intern-register-page .teacher-attendance-makeup-action { min-height: 24px; padding: 3px 6px; font-size: 9px; }
+.intern-register-page .teacher-attendance-actions { gap: 2px 4px; }
+@media (max-width: 650px) {
+  .intern-register-page .teacher-attendance-heading { padding: 9px 10px; }
+  .intern-register-page .teacher-attendance-summary { gap: 7px; }
+  .intern-register-page .teacher-attendance-metric { padding-inline-start: 42px; }
+  .intern-register-page .intern-register-filters { width: 100%; justify-content: space-between; }
+  .intern-register-page .teacher-attendance-date select { width: min(200px,48vw); }
+  .intern-register-page .teacher-attendance-date input { width: 122px; }
 }

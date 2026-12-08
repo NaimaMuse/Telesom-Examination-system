@@ -194,11 +194,7 @@ export default function Internships() {
   }
 
   return <section className="academy-workspace internships-workspace" aria-label="Internships">
-    <nav className="intern-admin-tabs" aria-label="Internship management">
-      <button type="button" aria-pressed={tab === 'placements'} onClick={() => setTab('placements')}>Student placements</button>
-      <button type="button" aria-pressed={tab === 'attendance'} onClick={() => setTab('attendance')}>Intern accounts & attendance</button>
-    </nav>
-    {tab === 'attendance' ? <InternAttendanceAdmin/> : <div className="internship-columns">
+    {tab === 'attendance' ? <InternAttendanceAdmin onBack={() => setTab('placements')}/> : <div className="internship-columns">
       <section className="academy-panel internship-panel" aria-labelledby="add-internship">
         <header className="internship-panel-header">
           <span className="internship-panel-icon"><TeachingIcon name="briefcase" size={19}/></span>
@@ -266,6 +262,7 @@ export default function Internships() {
         <header className="internship-panel-header">
           <span className="internship-panel-icon"><TeachingIcon name="clipboard" size={19}/></span>
           <div><h2 id="internship-records">Internship records</h2><p>Saved placements and weekly schedules.</p></div>
+          <button type="button" className="internship-header-action" onClick={() => setTab('attendance')}>Intern accounts &amp; attendance</button>
         </header>
         {actionError && <p className="internship-record-message" role="alert">{actionError}</p>}
         {loading ? <p className="internship-record-message" role="status">Loading internships…</p>

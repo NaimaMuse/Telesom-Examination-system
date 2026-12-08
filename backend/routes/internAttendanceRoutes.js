@@ -1,6 +1,8 @@
 const express = require('express');
 const mongoose = require('mongoose');
+const {isObjectIdOrHexString} = mongoose;
 const Internship = require('../models/Internship');
+const Course = require('../models/Course');
 const Attendance = require('../models/InternAttendance');
 const User = require('../models/User');
 const {hashPassword} = require('../utils/passwords');
@@ -75,6 +77,78 @@ router.post('/accounts', asyncHandler(async (req,res) => {
   res.status(201).json({success:true,data:record,accountCreated:created});
 }));
 
+router.get('/attendance-register', asyncHandler(async (req,res) => {
+  const {date} = req.query;
+  const courseId = req.query.course || '';
+  if (!validDate(date)) fail('Select a valid attendance date.');
+  if (courseId && !isObjectIdOrHexString(courseId)) fail('Select a valid course.');
+  let courseScope = {};
+  if (courseId) {
+    const course = await Course.findById(courseId).select('title name courseCode').lean();
+    if (!course) fail('Select a valid course.');
+    const labels = [...new Set([course.title,course.name,course.courseCode].filter(Boolean))];
+    const legacyLabels = labels.map(label => String(label).trim());
+    courseScope = {$or:[
+      {course:courseId},
+      {course:{$in:[null]},$or:[{courseName:{$in:legacyLabels}},{placement:{$in:legacyLabels}}]},
+    ]};
+  }
+  const weekday = new Date(date + 'T12:00:00Z').getUTCDay();
+  const active = await Internship.find({...courseScope,startDate:{$lte:date},endDate:{$gte:date}})
+    .sort({courseName:1,studentName:1}).lean();
+  const courseInternshipIds = courseId ? await Internship.distinct('_id',courseScope) : null;
+  const makeupSources = courseId
+    ? courseInternshipIds.length ? await Attendance.find({internship:{$in:courseInternshipIds},rescheduledDate:date}).lean() : []
+    : await Attendance.find({rescheduledDate:date}).lean();
+  const activeIds = new Set(active.map(row => String(row._id)));
+  const extraIds = [...new Set(makeupSources.map(row => String(row.internship)).filter(id => !activeIds.has(id)))];
+  const extra = extraIds.length ? await Internship.find({_id:{$in:extraIds}}).lean() : [];
+  const internships = [...active,...extra];
+  const ids = internships.map(row => row._id);
+  const dayRows = await Attendance.find({internship:{$in:ids},date}).lean();
+  const relevantSources = [...new Map([...makeupSources,...dayRows].map(row => [String(row._id),row])).values()];
+  const makeupChildren = relevantSources.length
+    ? await Attendance.find({makeupFor:{$in:relevantSources.map(row => row._id)}}).lean() : [];
+  const dayByInternship = new Map(dayRows.filter(row => !row.makeupFor).map(row => [String(row.internship),row]));
+  const childBySource = new Map(makeupChildren.map(row => [String(row.makeupFor),row]));
+  const toAttendance = row => {
+    if (!row) return null;
+    const child = childBySource.get(String(row._id));
+    return {
+      _id:row._id,status:row.status,note:row.note||'',__v:row.__v,
+      makeupFor:row.makeupFor,rescheduledDate:row.rescheduledDate||null,
+      hasMakeup:Boolean(row.rescheduledDate),makeupDate:row.rescheduledDate||null,
+      makeupPending:Boolean(row.rescheduledDate&&!child),makeupRecorded:Boolean(child),
+      makeupCompleted:Boolean(child&&['present','late'].includes(child.status)),
+    };
+  };
+  const records = [];
+  for (const internship of active) {
+    const entry = dayByInternship.get(String(internship._id));
+    const scheduled = internship.attendanceSchedule?.some(slot => slot.day === weekday) || false;
+    if (!scheduled && !entry) continue;
+    records.push({
+      key:String(internship._id)+':regular',internship:String(internship._id),date,isMakeup:false,
+      studentName:internship.studentName,courseName:internship.courseName||internship.placement||'Unassigned',
+      placement:internship.placement||'',attendance:toAttendance(entry),
+    });
+  }
+  const internshipById = new Map(internships.map(row => [String(row._id),row]));
+  for (const source of makeupSources) {
+    const internship = internshipById.get(String(source.internship));
+    if (!internship) continue;
+    const child = childBySource.get(String(source._id));
+    records.push({
+      key:String(internship._id)+':makeup:'+String(source._id),internship:String(internship._id),date,isMakeup:true,
+      studentName:internship.studentName,courseName:internship.courseName||internship.placement||'Unassigned',
+      placement:internship.placement||'',sourceDate:source.date,makeupFor:String(source._id),attendance:toAttendance(child),
+    });
+  }
+  records.sort((a,b)=>a.courseName.localeCompare(b.courseName)||a.studentName.localeCompare(b.studentName)||Number(a.isMakeup)-Number(b.isMakeup));
+  res.set('Cache-Control','no-store');
+  res.json({date,records});
+}));
+
 router.get('/:id', asyncHandler(async (req,res) => {
   const record = await loadInternship(req.params.id);
   const attendance = await Attendance.find({internship:record._id}).sort({date:-1}).lean();
@@ -96,11 +170,16 @@ router.put('/:id/attendance', attendanceWrite(async req => {
   const scheduled = await Attendance.findOne({internship:internship._id,rescheduledDate:date}, null, options);
   if (scheduled && String(scheduled._id) !== String(makeupFor)) fail('Record this day using its scheduled makeup entry.');
   let entry = await Attendance.findOne({internship:internship._id,date}, null, options);
+  let cancelMakeup = false;
   if (entry) {
     if (String(entry.makeupFor || '') !== String(makeupFor || '')) fail('Another attendance entry already uses this date.',409);
-    if (entry.rescheduledDate && !['absent','excused'].includes(status)) fail('This absence has a scheduled makeup day. Update that makeup day instead.');
+    if (entry.rescheduledDate && !['absent','excused'].includes(status)) {
+      if (status !== 'present' || req.body.cancelMakeup !== true) fail('Confirm cancellation of the scheduled makeup before marking Present.',409);
+      if (await Attendance.exists({makeupFor:entry._id,status:{$in:['present','late']}})) fail('A completed makeup day cannot be cancelled.',409);
+      cancelMakeup = true;
+    }
     if (req.body.version !== entry.__v) fail('Attendance changed. Refresh and try again.',409);
-    entry.set({status,note,markedBy:req.user._id});
+    entry.set({status,note,markedBy:req.user._id,...(cancelMakeup?{rescheduledDate:undefined}:{})});
   } else {
     entry = new Attendance({internship:internship._id,date,status,note,markedBy:req.user._id,...(source ? {makeupFor:source._id} : {})});
   }
@@ -129,6 +208,14 @@ router.put('/:id/attendance/:attendanceId/reschedule', attendanceWrite(async req
     fail('Choose an additional day outside the regular internship schedule.');
   }
   if (req.body.version !== entry.__v) fail('This schedule changed. Refresh and try again.',409);
+  if (entry.makeupFor) {
+    const previous = await Attendance.findOne({_id:entry.makeupFor,internship:internship._id},null,options);
+    if (previous?.rescheduledDate === entry.date) {
+      previous.rescheduledDate = undefined;
+      previous.increment();
+      await previous.save(options);
+    }
+  }
   entry.rescheduledDate = date;
   await entry.save(options);
   return {success:true,attendance:entry};

@@ -1,154 +1,194 @@
-import {useEffect, useState} from 'react';
-import useAutoRefresh from '../../hooks/useAutoRefresh';
+import {useEffect,useState} from 'react';
 import api from '../../services/api';
-import WeeklySchedule from '../../components/WeeklySchedule';
-import {InternAttendanceHistory, InternSummary, todayKey, formatInternDate} from '../intern/InternDashboard';
-import '../intern/InternWorkspace.css';
+import useAutoRefresh from '../../hooks/useAutoRefresh';
+import TeachingIcon from '../../components/TeachingIcon';
+import {usePageSearch,matchesPageSearch} from '../../context/PageSearchContext';
+import {todayKey,formatInternDate} from '../intern/InternDashboard';
+import './TeacherAttendance.css';
 
-function CreateIntern({onCreated}) {
-  const [form,setForm] = useState({name:'',email:'',password:'',placement:'',startDate:'',endDate:'',requiredDays:'',attendanceSchedule:[]});
-  const [busy,setBusy] = useState(false);
-  const [error,setError] = useState('');
-  const [notice,setNotice] = useState('');
-  async function submit(event) {
-    event.preventDefault();setBusy(true);setError('');setNotice('');
-    try {
-      const {data} = await api.post('/internships/portal/accounts',{...form,requiredDays:Number(form.requiredDays)});
-      setNotice(data.accountCreated ? 'Intern account created. Share the email and password with the intern.' : 'Internship linked to the existing account. Their password stays the same.');
-      setForm(current => ({...current,name:'',email:'',password:''}));
-      onCreated(data.data._id);
-    } catch (err) {setError(err.response?.data?.message || 'Could not create the internship.');}
-    finally {setBusy(false);}
-  }
-  return <details className="intern-panel"><summary>Create intern account</summary>
-    <p className="intern-notice">Existing student emails gain Internship access. New emails receive a separate intern account.</p>
-    <form onSubmit={submit}><fieldset disabled={busy} className="intern-form">
-      {[['name','Full name','text'],['email','Email','email'],['password','Password for new account','password'],
-        ['placement','Placement / department','text'],['startDate','Start date','date'],['endDate','End date','date'],
-        ['requiredDays','Required attendance days','number']].map(([key,label,type]) => <label key={key} className="intern-field">{label}
-          <input type={type} value={form[key]} required={key !== 'password'} min={type === 'number' ? 1 : undefined}
-            max={type === 'number' ? 36500 : undefined} minLength={key === 'password' && form.password ? 8 : undefined}
-            autoComplete={key === 'password' ? 'new-password' : undefined}
-            onChange={event => setForm(current => ({...current,[key]:event.target.value}))}/>
-        </label>)}
-      <div className="intern-form-wide"><WeeklySchedule value={form.attendanceSchedule}
-        onChange={attendanceSchedule => setForm(current => ({...current,attendanceSchedule}))}
-        title="Weekly attendance schedule" daysLabel="Work days" compact/></div>
-      {error && <p role="alert" className="intern-error">{error}</p>}
-      {notice && <p role="status" className="intern-notice">{notice}</p>}
-      <button className="btn btn-primary" type="submit">{busy ? 'Saving…' : 'Create internship'}</button>
-    </fieldset></form>
-  </details>;
-}
+const errorMessage = error => error.response?.data?.message || 'Could not complete the request. Try again.';
+const nextDateKey = value => {
+  const date = new Date(`${value}T12:00:00Z`);
+  date.setUTCDate(date.getUTCDate()+1);
+  return date.toISOString().slice(0,10);
+};
 
-export default function InternAttendanceAdmin() {
+export default function InternAttendanceAdmin({onBack}) {
+  const [search] = usePageSearch();
+  const [date,setDate] = useState(todayKey);
   const [records,setRecords] = useState([]);
-  const [id,setId] = useState('');
-  const [detail,setDetail] = useState(null);
-  const [error,setError] = useState('');
+  const [courseOptions,setCourseOptions] = useState([]);
+  const [courseFilter,setCourseFilter] = useState('');
+  const [revision,refresh] = useState(0);
+  const [loading,setLoading] = useState(true);
   const [busy,setBusy] = useState(false);
-  const [version,setVersion] = useState(0);
-  const [form,setForm] = useState({date:todayKey(),status:'present',note:'',makeupFor:''});
-  const [sourceId,setSourceId] = useState('');
-  const [replacement,setReplacement] = useState('');
+  const [error,setError] = useState('');
   const [notice,setNotice] = useState('');
-  useAutoRefresh(async ({signal,isCurrent}) => {
-    try {
-      let page = 1, pages = 1, rows = [];
-      do {
-        const {data} = await api.get('/internships',{params:{page,limit:100},signal});
-        rows.push(...data.data);pages = data.pagination?.pages || 1;page++;
-      } while(page <= pages);
-      if(isCurrent()) {setRecords(rows);setError('');}
-    } catch(err) {if(isCurrent()) setError(err.response?.data?.message || 'Could not load internships.');}
-  },{deps:[version],enabled:!busy});
-  useAutoRefresh(async ({signal,isCurrent}) => {
-    if(!id) return;
-    try {
-      const {data} = await api.get('/internships/portal/' + id,{signal});
-      if(isCurrent()) {setDetail(data);setError('');}
-    } catch(err) {if(isCurrent()) {setDetail(null);setError(err.response?.data?.message || 'Could not load attendance.');}}
-  },{deps:[id,version],enabled:Boolean(id) && !busy});
+  const [reschedule,setReschedule] = useState(null);
+  const [replacement,setReplacement] = useState('');
 
-  const rows = detail?.attendance || [];
-  useEffect(() => {
-    if (!detail) return;
-    const row = detail.attendance.find(item => item.date === todayKey());
-    setForm({date:todayKey(),status:row?.status || 'present',note:row?.note || '',makeupFor:row?.makeupFor || ''});
-  }, [detail?.internship?._id]);
-  const missed = rows.filter(row => ['absent','excused'].includes(row.status) && !rows.some(other => String(other.makeupFor) === row._id));
-  const scheduled = missed.filter(row => row.rescheduledDate);
-  const existing = rows.find(row => row.date === form.date);
-  async function saveAttendance(event) {
-    event.preventDefault();setBusy(true);setError('');setNotice('');
+  useAutoRefresh(async ({signal,isCurrent,initial})=>{
+    if(!date) return;
+    if(initial){setLoading(true);setError('');}
     try {
-      await api.put('/internships/portal/' + id + '/attendance',{...form,makeupFor:form.makeupFor || undefined,version:existing?.__v});
-      setNotice('Attendance saved.');setVersion(value => value + 1);
-    } catch(err) {setError(err.response?.data?.message || 'Could not save attendance.');}
-    finally {setBusy(false);}
-  }
-  async function reschedule(event) {
-    event.preventDefault();setBusy(true);setError('');setNotice('');
-    try {
-      await api.put('/internships/portal/' + id + '/attendance/' + sourceId + '/reschedule',{
-        date:replacement,version:rows.find(row => row._id === sourceId)?.__v,
+      const {data}=await api.get('/internships/portal/attendance-register',{
+        params:{date,course:courseFilter||undefined},signal,
       });
-      setNotice('Makeup day scheduled.');setReplacement('');setSourceId('');setVersion(value => value + 1);
-    } catch(err) {setError(err.response?.data?.message || 'Could not reschedule the missed day.');}
+      if(isCurrent()){
+        setRecords(Array.isArray(data?.records)?data.records:[]);
+        setError('');
+      }
+    } catch(err) {
+      if(isCurrent()) setError(errorMessage(err));
+    } finally {
+      if(isCurrent()) setLoading(false);
+    }
+  },{interval:5000,deps:[date,courseFilter,revision],onError:error=>setError(errorMessage(error))});
+
+  useEffect(()=>{
+    const controller = new AbortController();
+    async function loadCourses() {
+      try {
+        const {data} = await api.get('/internships/courses',{signal:controller.signal});
+        if(!controller.signal.aborted) setCourseOptions(data.courses || []);
+      } catch(err) {
+        if(!controller.signal.aborted) setError(errorMessage(err));
+      }
+    }
+    loadCourses();
+    return ()=>controller.abort();
+  },[]);
+
+  const selectedCourse = courseOptions.find(course=>String(course._id)===courseFilter);
+  const selectedRecords = records;
+  const present = selectedRecords.filter(row=>['present','late'].includes(row.attendance?.status)).length;
+  const absent = selectedRecords.filter(row=>['absent','excused'].includes(row.attendance?.status)).length;
+  const unmarked = selectedRecords.length-present-absent;
+  const visibleRecords = records.filter(row=>matchesPageSearch(search,row.studentName,row.courseName,row.placement,row.attendance?.status,row.isMakeup?'makeup':''));
+  const statusLabels = {present:'Present',late:'Late',absent:'Absent',excused:'Excused',unmarked:'Not marked'};
+
+  async function mark(record,status) {
+    const old = record.attendance;
+    const cancelMakeup = status==='present' && Boolean(old?.hasMakeup);
+    if(cancelMakeup && !window.confirm('Change attendance to Present and cancel the linked makeup day?')) return;
+    setBusy(true);setError('');setNotice('');
+    try {
+      const {data} = await api.put(`/internships/portal/${record.internship}/attendance`,{
+        date,status,note:old?.note || '',makeupFor:record.makeupFor || undefined,
+        version:old?.__v,cancelMakeup,
+      });
+      const saved = data.attendance;
+      setRecords(current=>current.map(row=>row.key===record.key ? {
+        ...row,attendance:{...old,...saved,hasMakeup:cancelMakeup?false:old?.hasMakeup,
+          makeupDate:cancelMakeup?null:old?.makeupDate,makeupPending:cancelMakeup?false:old?.makeupPending},
+      } : row));
+      setNotice(status==='absent' || status==='excused' ? 'Absence saved. Schedule a makeup day from this row.' : 'Attendance saved.');
+      if((status==='absent' || status==='excused') && saved?._id) {
+        setReplacement('');setReschedule({...record,attendance:saved});
+      }
+    } catch(err) {setError(errorMessage(err));}
     finally {setBusy(false);}
   }
-  return <div className="intern-workspace">
-    <CreateIntern onCreated={newId => {setId(newId);setDetail(null);setVersion(value => value + 1);}}/>
-    <section className="intern-panel">
-      <h2>Intern attendance</h2>
-      <label className="intern-field">Internship
-        <select value={id} disabled={busy} onChange={event => {
-          setId(event.target.value);setDetail(null);setSourceId('');setNotice('');
-          setForm({date:todayKey(),status:'present',note:'',makeupFor:''});
-        }}><option value="">Select an intern</option>{records.map(row => <option key={row._id} value={row._id}>
-          {row.studentName} · {row.placement || row.courseName || 'Internship'} · {row.startDate}
-        </option>)}</select>
-      </label>
-      {error && <p role="alert" className="intern-error">{error}</p>}
-      {notice && <p role="status" className="intern-notice">{notice}</p>}
-    </section>
-    {detail && <>
-      <InternSummary summary={detail.summary}/>
-      <div className="intern-two-columns">
-        <section className="intern-panel"><h2>Mark attendance</h2><form onSubmit={saveAttendance}>
-          <fieldset disabled={busy} className="intern-form">
-            <label className="intern-field intern-form-wide">Attendance day
-              <select value={form.makeupFor} onChange={event => {
-                const source = rows.find(row => row._id === event.target.value);
-                setForm({date:source?.rescheduledDate || todayKey(),status:'present',note:'',makeupFor:event.target.value});
-              }}><option value="">Regular internship day</option>{scheduled.map(row => <option key={row._id} value={row._id}>
-                Makeup · {formatInternDate(row.rescheduledDate)} for {formatInternDate(row.date)}
-              </option>)}</select>
-            </label>
-            <label className="intern-field">Date<input type="date" required max={todayKey()} disabled={Boolean(form.makeupFor)}
-              value={form.date} onChange={event => {
-                const row = rows.find(item => item.date === event.target.value);
-                setForm(current => ({...current,date:event.target.value,status:row?.status || 'present',note:row?.note || '',makeupFor:row?.makeupFor || ''}));
-              }}/></label>
-            <label className="intern-field">Status<select value={form.status} onChange={event => setForm(current => ({...current,status:event.target.value}))}>
-              {['present','absent','late','excused'].map(status => <option key={status}>{status}</option>)}
-            </select></label>
-            <label className="intern-field intern-form-wide">Note<textarea maxLength={1000} value={form.note} onChange={event => setForm(current => ({...current,note:event.target.value}))}/></label>
-            <button className="btn btn-primary">{busy ? 'Saving…' : existing ? 'Update attendance' : 'Save attendance'}</button>
-          </fieldset>
-        </form></section>
-        <section className="intern-panel"><h2>Reschedule missed day</h2><form onSubmit={reschedule}>
-          <fieldset disabled={busy || !missed.length} className="intern-form">
-            <label className="intern-field intern-form-wide">Absent / excused day<select required value={sourceId} onChange={event => setSourceId(event.target.value)}>
-              <option value="">Select a missed day</option>{missed.map(row => <option key={row._id} value={row._id}>{formatInternDate(row.date)} · {row.status}{row.rescheduledDate ? ' · Scheduled' : ''}</option>)}
-            </select></label>
-            <label className="intern-field intern-form-wide">Replacement date<input type="date" required min={todayKey()} value={replacement} onChange={event => setReplacement(event.target.value)}/></label>
-            <p className="intern-notice intern-form-wide">Choose an additional day. The original attendance stays in the history.</p>
-            <button className="btn btn-primary">{busy ? 'Saving…' : 'Schedule makeup'}</button>
-          </fieldset>
-        </form>{!missed.length && <p className="intern-empty">No missed days awaiting makeup.</p>}</section>
+
+  async function schedule(event) {
+    event.preventDefault();
+    if(!reschedule?.attendance?._id || !replacement) return;
+    setBusy(true);setError('');setNotice('');
+    try {
+      await api.put(`/internships/portal/${reschedule.internship}/attendance/${reschedule.attendance._id}/reschedule`,{
+        date:replacement,version:reschedule.attendance.__v,
+      });
+      setNotice(`Makeup day scheduled for ${formatInternDate(replacement)}.`);
+      setReschedule(null);setReplacement('');refresh(value=>value+1);
+    } catch(err) {setError(errorMessage(err));}
+    finally {setBusy(false);}
+  }
+
+  return <section className="teacher-attendance-page intern-register-page" aria-labelledby="intern-register-title">
+    <header className="teacher-attendance-heading">
+      <div className="teacher-attendance-title">
+        <span className="teacher-attendance-icon"><TeachingIcon name="calendar" size={25}/></span>
+        <div><p className="teacher-attendance-kicker">Internship management</p><h1 id="intern-register-title">Intern Attendance</h1>
+          <p>Mark scheduled attendance and arrange makeup days for absences.</p></div>
       </div>
-      <section className="intern-panel"><h2>Attendance history</h2><InternAttendanceHistory rows={rows}/></section>
-    </>}
-  </div>;
+      <button className="teacher-attendance-makeup-link" type="button" onClick={onBack}>Student placements</button>
+    </header>
+
+    <dl className="teacher-attendance-summary" aria-label="Attendance totals">
+      {[
+        [selectedCourse ? `${selectedCourse.name} · internships` : 'Scheduled internships',selectedRecords.length,'clipboard','contracts'],
+        ['Present',present,'check','present'],
+        ['Absent',absent,'cross','absent'],
+        ['Not marked',unmarked,'clock','unmarked'],
+      ].map(([label,total,icon,tone])=><div className={`teacher-attendance-metric is-${tone}`} key={tone}>
+        <dt><span className="teacher-attendance-metric-icon"><TeachingIcon name={icon} size={20}/></span>{label}</dt>
+        <dd>{loading || (error && !records.length)?'—':total}</dd>
+      </div>)}
+    </dl>
+
+    <section className="teacher-attendance-panel" aria-labelledby="intern-daily-register-title">
+      <div className="teacher-attendance-toolbar">
+        <h2 id="intern-daily-register-title">Daily register</h2>
+        <div className="intern-register-filters">
+          <label className="teacher-attendance-date">Course
+            <select value={courseFilter} onChange={event=>{setCourseFilter(event.target.value);setNotice('');setError('');}} disabled={busy}>
+              <option value="">All courses</option>{courseOptions.map(course=><option key={course._id} value={course._id}>{course.code ? `${course.code} · ` : ''}{course.name}</option>)}
+            </select>
+          </label>
+          <label className="teacher-attendance-date">Attendance date
+            <input className="form-control" type="date" max={todayKey()} value={date} disabled={busy}
+              onChange={event=>{setDate(event.target.value);setNotice('');}}/>
+          </label>
+        </div>
+      </div>
+      {error && !reschedule && <p className="teacher-attendance-feedback is-error" role="alert">{error}</p>}
+      {notice && <p className="teacher-attendance-feedback" role="status"><TeachingIcon name="check" size={17}/>{notice}</p>}
+      {!date || loading || !visibleRecords.length ? <div className="teacher-attendance-empty" role="status">
+        <TeachingIcon name="clipboard" size={26}/><p>{!date?'Choose an attendance date.':loading?'Loading attendance…':error?'Attendance could not be loaded.':search.trim()?'No internship records match your search.':courseFilter?`No internships in ${selectedCourse?.name || 'this course'} are scheduled for this date.`:'No internships are scheduled for this date.'}</p>
+      </div> : <div className="teacher-attendance-table" tabIndex={0} role="region" aria-label="Intern daily attendance table">
+        <table aria-labelledby="intern-daily-register-title"><thead><tr>
+          <th scope="col">Intern</th><th scope="col">Course / placement</th><th scope="col">Attendance</th><th scope="col">Actions</th>
+        </tr></thead><tbody>{visibleRecords.map(record=>{
+          const status=record.attendance?.status || 'unmarked';
+          const initials=(record.studentName || '?').trim().split(/\s+/).slice(0,2).map(word=>word[0]).join('').toUpperCase();
+          const canReschedule=['absent','excused'].includes(status);
+          return <tr key={record.key}>
+            <th scope="row"><div className="teacher-attendance-person"><span className="teacher-attendance-avatar" aria-hidden="true">{initials}</span>
+              <div><strong>{record.studentName}</strong><small>{record.isMakeup?`Makeup day for ${formatInternDate(record.sourceDate)}`:'Scheduled internship day'}</small></div>
+            </div></th>
+            <td><strong>{record.courseName}</strong><small>{record.placement || 'Internship placement'}</small></td>
+            <td><span className={`teacher-attendance-status is-${status}`}>{statusLabels[status] || status}</span>
+              {record.attendance?.makeupPending && <small>Makeup scheduled · {formatInternDate(record.attendance.makeupDate)}</small>}
+              {record.attendance?.makeupCompleted && <small>Makeup attendance recorded</small>}
+            </td>
+            <td><div className="teacher-attendance-actions"><div className="teacher-attendance-mark">
+              <button type="button" className="attendance-present" aria-label={`Mark ${record.studentName} present`} disabled={busy || status==='present'} onClick={()=>mark(record,'present')}>
+                <TeachingIcon name="check" size={15}/> Present
+              </button>
+              <button type="button" className="attendance-absent" aria-label={`Mark ${record.studentName} absent`} disabled={busy || status==='absent'} onClick={()=>mark(record,'absent')}>
+                <TeachingIcon name="cross" size={15}/> Absent
+              </button>
+            </div>
+            {canReschedule && (record.attendance?.makeupPending ? <span className="teacher-attendance-makeup-action">Makeup scheduled</span> : record.attendance?.makeupCompleted ? <span className="teacher-attendance-makeup-action">Makeup completed</span> :
+              <button type="button" className="teacher-attendance-makeup-action" disabled={busy} onClick={()=>{setError('');setReschedule(record);setReplacement('');}}>Schedule makeup <TeachingIcon name="arrow" size={14}/></button>)}
+            </div></td>
+          </tr>;
+        })}</tbody></table>
+      </div>}
+    </section>
+
+    {reschedule && <div className="intern-reschedule-backdrop" role="presentation" onMouseDown={event=>{if(event.target===event.currentTarget&&!busy)setReschedule(null);}}>
+      <section className="intern-reschedule-dialog" role="dialog" aria-modal="true" aria-labelledby="intern-reschedule-title">
+        <header><div><span>MAKEUP ATTENDANCE</span><h2 id="intern-reschedule-title">Schedule a makeup day</h2>
+          <p>{reschedule.studentName} · missed {formatInternDate(reschedule.sourceDate || date)}</p></div>
+          <button type="button" aria-label="Close reschedule form" disabled={busy} onClick={()=>setReschedule(null)}>×</button></header>
+        <form onSubmit={schedule}><fieldset disabled={busy} className="intern-reschedule-fields">
+          <label className="intern-field">Replacement date<input type="date" required min={reschedule.sourceDate ? (nextDateKey(reschedule.sourceDate)>=todayKey()?nextDateKey(reschedule.sourceDate):todayKey()) : todayKey()} value={replacement} onChange={event=>setReplacement(event.target.value)}/></label>
+          {error && <p role="alert" className="intern-error">{error}</p>}
+          <footer><button type="button" className="intern-reschedule-cancel" disabled={busy} onClick={()=>setReschedule(null)}>Cancel</button>
+            <button type="submit" className="btn btn-primary" disabled={!replacement}>{busy?'Saving…':'Schedule makeup'}</button></footer>
+        </fieldset></form>
+      </section>
+    </div>}
+  </section>;
 }

@@ -17,6 +17,7 @@
   display: flex;
   align-items: center;
   gap: 9px;
+  flex-wrap: wrap;
   padding: 10px 12px;
   border-bottom: 2px solid var(--brand-gold);
   background: var(--brand-green-deep);
@@ -33,6 +34,8 @@
 }
 .internships-workspace .internship-panel-header h2 { margin: 0; color: white; font-size: 15px; }
 .internship-panel-header p { margin: 2px 0 0; color: var(--brand-green-soft); font-size: 11px; }
+.internship-header-action { flex: 0 0 auto; margin-left: auto; padding: 6px 9px; border: 1px solid #edce8870; border-radius: 7px; background: #ffffff10; color: #fff4d0; font: inherit; font-size: 10px; font-weight: 700; cursor: pointer; }
+.internship-header-action:hover { background: #ffffff20; }
 
 .internship-form { padding: 12px; gap: 9px; }
 .internship-form-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }

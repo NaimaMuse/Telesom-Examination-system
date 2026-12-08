@@ -103,15 +103,6 @@ export default function AdminProfile() {
 
   return (
     <div className="admin-account-settings">
-      <header className="admin-account-heading">
-        <div>
-          <span className="admin-account-kicker">ACCOUNT SETTINGS</span>
-          <h1>My account</h1>
-          <p>Manage your profile and secure your administrator sign-in.</p>
-        </div>
-        <span className="admin-account-heading-mark" aria-hidden="true">A</span>
-      </header>
-
       <section className="admin-account-card admin-account-identity-card" aria-labelledby="admin-profile-title">
         <div className="admin-account-avatar">
           {preview || picture
@@ -119,7 +110,6 @@ export default function AdminProfile() {
             : <span aria-label="Default administrator avatar">{initials}</span>}
         </div>
         <div className="admin-account-identity">
-          <span className="admin-account-badge">ADMINISTRATOR</span>
           <h2 id="admin-profile-title">{user?.name || 'Administrator'}</h2>
           <p>{email || 'No email address set'}</p>
           <div className="admin-picture-actions">
@@ -131,20 +121,17 @@ export default function AdminProfile() {
             {pictureFile && <button type="button" className="admin-account-button" disabled={pictureBusy} onClick={() => {setPictureFile(null);setPreview('');setPictureError('');}}>Cancel</button>}
             {!pictureFile && picture && <button type="button" className="admin-account-button admin-account-button-danger" disabled={pictureBusy} onClick={removePicture}>{pictureBusy ? 'Removing…' : 'Remove photo'}</button>}
           </div>
-          <p className="admin-account-hint">PNG, JPEG or WebP · Maximum 2 MB</p>
           {pictureSaved && <p className="admin-account-success" role="status">Profile photo updated.</p>}
           {pictureError && <p className="admin-account-error" role="alert">{pictureError}</p>}
         </div>
-        <div className="admin-account-protected"><span aria-hidden="true">✓</span> Account protected</div>
       </section>
 
       <div className="admin-account-grid">
         <section className="admin-account-card" aria-labelledby="admin-email-title">
           <div className="admin-account-card-heading">
             <span className="admin-account-section-icon" aria-hidden="true">@</span>
-            <div><span className="admin-account-section-label">LOGIN DETAILS</span><h2 id="admin-email-title">Email address</h2></div>
+            <div><h2 id="admin-email-title">Email address</h2></div>
           </div>
-          <p className="admin-account-description">Your email is used to sign in. Confirm your current password before changing it.</p>
           <form onSubmit={updateEmail}>
             <div className="form-group">
               <label className="form-label" htmlFor="admin-account-email">New email address</label>
@@ -163,9 +150,8 @@ export default function AdminProfile() {
         <div className="admin-account-password">
           <div className="admin-account-password-heading">
             <span className="admin-account-section-icon" aria-hidden="true">⌑</span>
-            <div><span className="admin-account-section-label">ACCOUNT SECURITY</span><h2>Password</h2></div>
+            <div><h2>Password</h2></div>
           </div>
-          <p>Use a unique password and change it regularly to keep your administrator account secure.</p>
           <ChangePasswordForm/>
         </div>
       </div>
